@@ -1,0 +1,105 @@
+name: Build
+
+# Builds the mod on every push to main (and on demand from the Actions tab).
+# The jar is attached to the run as an artifact, and the latest jar, build log
+# and status are also saved to the "builds" branch.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build and test
+        id: build
+        run: |
+          set -o pipefail
+          chmod +x gradlew
+          ./gradlew build --stacktrace 2>&1 | tee build-log.txt
+
+      - name: Server smoke test
+        id: smoke
+        if: steps.build.outcome == 'success'
+        run: |
+          # Runs a real dedicated server with the mod; SmokeTest.java plays a short game and shuts it down.
+          # Starting a server requires accepting the Minecraft EULA (https://aka.ms/MinecraftEULA).
+          mkdir -p skitterfall-fabric/run
+          echo "eula=true" > skitterfall-fabric/run/eula.txt
+          printf 'online-mode=false\nspawn-protection=0\n' > skitterfall-fabric/run/server.properties
+          # Phase 1 plays and leaves a game running; phase 2 restarts the same world and checks it came back.
+          SKITTERFALL_SMOKE_TEST=1 timeout 900 ./gradlew :skitterfall-fabric:runServer --args="--nogui" 2>&1 | tee server-log.txt || true
+          SKITTERFALL_SMOKE_TEST=2 timeout 900 ./gradlew :skitterfall-fabric:runServer --args="--nogui" 2>&1 | tee server-log-2.txt || true
+          cat server-log-2.txt >> server-log.txt
+          grep -E "Skitterfall smoke test|Mixin|ERROR|Exception" server-log.txt | head -80 > smoke-summary.txt || true
+          grep -q "\[Skitterfall smoke test\] PASS phase 1" server-log.txt
+          grep -q "\[Skitterfall smoke test\] PASS phase 2" server-log.txt
+          # Any error about Skitterfall's own data (recipes, advancements, loot tables, block states) fails the build.
+          if grep -iE "skitterfall:" server-log.txt | grep -iE "error|couldn't|failed to (load|parse)"; then exit 1; fi
+
+      - name: API dump (only if .github/inspect.txt lists classes)
+        if: always() && hashFiles('.github/inspect.txt') != ''
+        run: |
+          # Every Minecraft jar Loom downloaded (common, client, merged); each class is read from whichever has it.
+          # Only this branch's Minecraft version: the Gradle cache can also hold jars of other versions.
+          mc=$(grep '^minecraft_version=' gradle.properties | cut -d= -f2)
+          cp=$(find ~/.gradle .gradle -name '*.jar' -size +5M 2>/dev/null | grep -i minecraft | grep -v sources | grep -F "/$mc/" | tr '\n' ':')
+          echo "classpath: $cp" > api-dump.txt
+          while read -r cls; do
+            [ -z "$cls" ] && continue
+            echo "=== $cls" >> api-dump.txt
+            case "$cls" in
+              files:*)
+                # "files:<regex>": list matching file paths inside the jars (e.g. block models).
+                for j in $(echo "$cp" | tr ':' ' '); do unzip -l "$j" 2>/dev/null | awk '{print $4}' | grep -E "${cls#files:}"; done | sort -u >> api-dump.txt ;;
+              *)
+                javap -p -cp "$cp" "$cls" >> api-dump.txt 2>&1 || true ;;
+            esac
+          done < .github/inspect.txt
+
+      - name: Upload jar
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: skitterfall
+          path: |
+            skitterfall-fabric/build/libs/*.jar
+            build-log.txt
+          if-no-files-found: warn
+
+      - name: Save to builds branch
+        if: always()
+        env:
+          TOKEN: ${{ github.token }}
+          OUTCOME: ${{ steps.build.outcome }}
+          SMOKE: ${{ steps.smoke.outcome }}
+        run: |
+          mkdir -p /tmp/out
+          cp build-log.txt /tmp/out/ 2>/dev/null || true
+          cp api-dump.txt /tmp/out/ 2>/dev/null || true
+          cp server-log.txt smoke-summary.txt /tmp/out/ 2>/dev/null || true
+          cp skitterfall-fabric/build/libs/*.jar /tmp/out/ 2>/dev/null || true
+          mkdir -p /tmp/out/test-results
+          cp skitterfall-core/build/test-results/test/*.xml /tmp/out/test-results/ 2>/dev/null || true
+          printf 'commit=%s\noutcome=%s\nsmoke=%s\nrun=%s/%s/actions/runs/%s\n' \
+            "$GITHUB_SHA" "$OUTCOME" "$SMOKE" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" > /tmp/out/status.txt
+          cd /tmp/out
+          git init -q -b builds
+          git add -A
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -qm "Build of $GITHUB_SHA: $OUTCOME"
+          git push -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" builds

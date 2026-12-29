@@ -1,0 +1,82 @@
+// Based on FabricMC's example mod for Minecraft 26.4.
+// 26.4 is unobfuscated, so this uses the non-remapping Loom plugin and Mojang's own names.
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+	archivesName = "skitterfall"
+}
+
+loom {
+	// Client-only code (keybinds, rendering) lives in src/client so it can never load on a server.
+	splitEnvironmentSourceSets()
+
+	mods {
+		"skitterfall" {
+			sourceSet sourceSets.main
+			sourceSet sourceSets.client
+		}
+	}
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+	// The game logic. Packed inside the mod jar so players install a single file.
+	implementation project(":skitterfall-core")
+	include project(":skitterfall-core")
+}
+
+// The Board Cell's block-state file is written from CellMaterial.java, so a new look only needs a line there.
+def generatedResources = layout.buildDirectory.dir("generated/resources")
+def cellMaterialSource = file("src/main/java/com/zacmods/skitterfall/fabric/block/CellMaterial.java")
+tasks.register("generateBoardCellStates") {
+	inputs.file(cellMaterialSource)
+	outputs.dir(generatedResources)
+	doLast {
+		def names = (cellMaterialSource.text =~ /(?m)^\t([A-Z][A-Z0-9_]*)\(/).collect { it[1].toLowerCase() }
+		if (names.isEmpty()) {
+			throw new GradleException("No materials found in CellMaterial.java")
+		}
+		def variants = names.collect { "    \"material=${it}\": { \"model\": \"minecraft:block/${it}\" }" }.join(",\n")
+		def out = generatedResources.get().file("assets/skitterfall/blockstates/board_cell.json").asFile
+		out.parentFile.mkdirs()
+		out.text = "{\n  \"variants\": {\n${variants}\n  }\n}\n"
+	}
+}
+sourceSets.main.resources.srcDir(generatedResources)
+tasks.named("processResources") { dependsOn("generateBoardCellStates") }
+tasks.matching { it.name == "sourcesJar" }.configureEach { dependsOn("generateBoardCellStates") }
+
+processResources {
+	def version = project.version
+	inputs.property "version", version
+
+	filesMatching("fabric.mod.json") {
+		expand "version": version
+	}
+}
+
+jar {
+	def projectName = base.archivesName.get()
+	from(rootProject.file("LICENSE")) {
+		rename { "${it}_${projectName}" }
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+}
+
+java {
+	withSourcesJar()
+
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
