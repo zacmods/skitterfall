@@ -1,6 +1,7 @@
 package com.zacmods.skitterfall.fabric.block.entity;
 
 import com.zacmods.skitterfall.fabric.network.Popups;
+import com.zacmods.skitterfall.core.Rewards;
 import com.zacmods.skitterfall.core.SkitterGame;
 import com.zacmods.skitterfall.core.Difficulty;
 import com.zacmods.skitterfall.core.Field;
@@ -30,7 +31,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -310,9 +314,11 @@ public class GameBaseBlockEntity extends BlockEntity {
 		return false;
 	}
 
-	/** High score table for a game that just ended. */
+	/** High score table and rewards for a game that just ended. */
 	private void finishGame(ServerLevel level, GameEvent.GameOver over) {
-		int place = highScores.submit(new HighScores.Entry(playerName, over.score(), over.wave(), settings.difficulty()));
+		// The game's own difficulty: the setup menu's may have been changed since it started.
+		Difficulty difficulty = game != null ? game.difficulty() : settings.difficulty();
+		int place = highScores.submit(new HighScores.Entry(playerName, over.score(), over.wave(), difficulty));
 		if (place == 1) {
 			messageNearby(level, Component.literal("New Skitterfall high score on this board: " + playerName + ", " + over.score() + "!"));
 			visuals.celebrate(level, geometry());
@@ -322,7 +328,28 @@ public class GameBaseBlockEntity extends BlockEntity {
 		visuals.setIdleText((over.reason() == GameEvent.Reason.STOPPED ? "Stopped" : "Game over")
 				+ "\n" + playerName + "  " + over.score() + "\nWave " + over.wave()
 				+ highScoreText());
+		payOut(level, Rewards.forGame(over.score(), difficulty));
 		setChanged();
+	}
+
+	/** Gives the player who started the game what they earned, if they're still nearby. */
+	private void payOut(ServerLevel level, Rewards rewards) {
+		if (rewards.isEmpty() || playerId == null || !(level.getPlayerByUUID(playerId) instanceof ServerPlayer winner)
+				|| winner.blockPosition().distSqr(worldPosition) > (double) RANGE * RANGE) {
+			return;
+		}
+		winner.giveExperiencePoints(rewards.experience());
+		if (rewards.emeralds() > 0) {
+			ItemStack emeralds = new ItemStack(Items.EMERALD, rewards.emeralds());
+			winner.getInventory().add(emeralds);
+			if (!emeralds.isEmpty()) {
+				// No room for some or all of them: drop those at the player's feet.
+				level.addFreshEntity(new ItemEntity(level, winner.getX(), winner.getY(), winner.getZ(), emeralds));
+			}
+		}
+		winner.sendSystemMessage(Component.literal("Skitterfall rewards: " + rewards.experience() + " experience"
+				+ (rewards.emeralds() > 0 ? " and " + rewards.emeralds() + (rewards.emeralds() == 1 ? " emerald" : " emeralds") : "")
+				+ "."));
 	}
 
 	/** The high-score table as display lines, starting with a blank line; empty if there are none. */

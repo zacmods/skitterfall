@@ -2,7 +2,7 @@
 
 A Fabric mod that builds a giant arcade shooter in the Minecraft world. A long creature hangs in the sky, drops onto a wall-sized board, and crawls down it row by row. You stand well back and shoot it before it lands.
 
-This is an early version (0.3.0). "Skitterfall" is a working title.
+This is an early version (0.4.0). "Skitterfall" is a working title.
 
 Target: Minecraft Java Edition 26.4, Fabric Loader 0.20.1, Fabric API 0.169.2+26.4, JDK 25. The build setup is the same as Blockfall's.
 
@@ -14,7 +14,7 @@ Target: Minecraft Java Edition 26.4, Fabric Loader 0.20.1, Fabric API 0.169.2+26
 ./gradlew build                           # build the mod jar
 ```
 
-The jar ends up in `skitterfall-fabric/build/libs/skitterfall-0.3.0+26.4.jar`. To play outside the dev environment, put it in your `mods` folder along with Fabric API for 26.4.
+The jar ends up in `skitterfall-fabric/build/libs/skitterfall-0.4.0+26.4.jar`. To play outside the dev environment, put it in your `mods` folder along with Fabric API for 26.4.
 
 Every push to `main` on GitHub builds the jar, runs the unit tests, and plays a real game on a dedicated server, twice (the second time after a restart). Results go to the `builds` branch.
 
@@ -65,6 +65,18 @@ Sneak + right-click the base stops the game; again puts the board away.
 | Clearing wave *n* | 100 x *n* |
 
 Each base keeps its own top-5 high scores.
+
+## Rewards
+
+When a game ends, the player whose click started it gets experience and emeralds for their score, if they're within 64 blocks. Harder settings pay more for the same score, because Easy games last longer and score higher.
+
+| | Score that counts | Experience | Emeralds |
+| --- | --- | --- | --- |
+| Easy | 75% | 1 per 50 points | 1 per 3,000 points |
+| Normal | 100% | same | same |
+| Hard | 150% | same | same |
+
+To change them, edit `skitterfall-core/.../Rewards.java`.
 
 ## Tuning
 
