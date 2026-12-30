@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "skycrawler:block/game_base",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "skycrawler:block/game_base",
+      "y": 270
+    },
+    "facing=south": {
+      "model": "skycrawler:block/game_base"
+    },
+    "facing=west": {
+      "model": "skycrawler:block/game_base",
+      "y": 90
+    }
+  }
+}

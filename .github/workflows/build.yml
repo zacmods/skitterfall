@@ -37,19 +37,19 @@ jobs:
         run: |
           # Runs a real dedicated server with the mod; SmokeTest.java plays a short game and shuts it down.
           # Starting a server requires accepting the Minecraft EULA (https://aka.ms/MinecraftEULA).
-          mkdir -p skitterfall-fabric/run
-          echo "eula=true" > skitterfall-fabric/run/eula.txt
+          mkdir -p skycrawler-fabric/run
+          echo "eula=true" > skycrawler-fabric/run/eula.txt
           # The test has no players, and by default a server stops ticking after 60 seconds without any.
-          printf 'online-mode=false\nspawn-protection=0\npause-when-empty-seconds=0\n' > skitterfall-fabric/run/server.properties
+          printf 'online-mode=false\nspawn-protection=0\npause-when-empty-seconds=0\n' > skycrawler-fabric/run/server.properties
           # Phase 1 plays and leaves a game running; phase 2 restarts the same world and checks it came back.
-          SKITTERFALL_SMOKE_TEST=1 timeout 400 ./gradlew :skitterfall-fabric:runServer --args="--nogui" 2>&1 | tee server-log.txt || true
-          SKITTERFALL_SMOKE_TEST=2 timeout 400 ./gradlew :skitterfall-fabric:runServer --args="--nogui" 2>&1 | tee server-log-2.txt || true
+          SKYCRAWLER_SMOKE_TEST=1 timeout 400 ./gradlew :skycrawler-fabric:runServer --args="--nogui" 2>&1 | tee server-log.txt || true
+          SKYCRAWLER_SMOKE_TEST=2 timeout 400 ./gradlew :skycrawler-fabric:runServer --args="--nogui" 2>&1 | tee server-log-2.txt || true
           cat server-log-2.txt >> server-log.txt
-          grep -E "Skitterfall smoke test|Mixin|ERROR|Exception" server-log.txt | head -80 > smoke-summary.txt || true
-          grep -q "\[Skitterfall smoke test\] PASS phase 1" server-log.txt
-          grep -q "\[Skitterfall smoke test\] PASS phase 2" server-log.txt
-          # Any error about Skitterfall's own data (recipes, advancements, loot tables, block states) fails the build.
-          if grep -iE "skitterfall:" server-log.txt | grep -iE "error|couldn't|failed to (load|parse)"; then exit 1; fi
+          grep -E "Skycrawler smoke test|Mixin|ERROR|Exception" server-log.txt | head -80 > smoke-summary.txt || true
+          grep -q "\[Skycrawler smoke test\] PASS phase 1" server-log.txt
+          grep -q "\[Skycrawler smoke test\] PASS phase 2" server-log.txt
+          # Any error about Skycrawler's own data (recipes, advancements, loot tables, block states) fails the build.
+          if grep -iE "skycrawler:" server-log.txt | grep -iE "error|couldn't|failed to (load|parse)"; then exit 1; fi
 
       - name: API dump (only if .github/inspect.txt lists classes)
         if: always() && hashFiles('.github/inspect.txt') != ''
@@ -75,9 +75,9 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: skitterfall
+          name: skycrawler
           path: |
-            skitterfall-fabric/build/libs/*.jar
+            skycrawler-fabric/build/libs/*.jar
             build-log.txt
           if-no-files-found: warn
 
@@ -92,9 +92,9 @@ jobs:
           cp build-log.txt /tmp/out/ 2>/dev/null || true
           cp api-dump.txt /tmp/out/ 2>/dev/null || true
           cp server-log.txt smoke-summary.txt /tmp/out/ 2>/dev/null || true
-          cp skitterfall-fabric/build/libs/*.jar /tmp/out/ 2>/dev/null || true
+          cp skycrawler-fabric/build/libs/*.jar /tmp/out/ 2>/dev/null || true
           mkdir -p /tmp/out/test-results
-          cp skitterfall-core/build/test-results/test/*.xml /tmp/out/test-results/ 2>/dev/null || true
+          cp skycrawler-core/build/test-results/test/*.xml /tmp/out/test-results/ 2>/dev/null || true
           printf 'commit=%s\noutcome=%s\nsmoke=%s\nrun=%s/%s/actions/runs/%s\n' \
             "$GITHUB_SHA" "$OUTCOME" "$SMOKE" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" > /tmp/out/status.txt
           cd /tmp/out

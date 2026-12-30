@@ -1,0 +1,12 @@
+{
+  "block.skycrawler.game_base": "Skycrawler Base",
+  "block.skycrawler.board_cell": "Skycrawler Obstacle",
+  "block.skycrawler.frame": "Skycrawler Frame",
+  "item.skycrawler.remote": "Skycrawler Remote",
+  "item.skycrawler.remote.linked": "Linked to Skycrawler Base at %s, %s, %s",
+  "key.category.skycrawler.controls": "Skycrawler (while holding a Remote)",
+  "key.skycrawler.left": "Move left (arrow-key steering)",
+  "key.skycrawler.right": "Move right (arrow-key steering)",
+  "key.skycrawler.fire": "Fire (left click also works)",
+  "key.skycrawler.pause": "Pause / continue (Sneak: stop)"
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "skycrawler:block/game_base_top",
+    "front": "skycrawler:block/game_base_front",
+    "side": "skycrawler:block/game_base_side"
+  }
+}

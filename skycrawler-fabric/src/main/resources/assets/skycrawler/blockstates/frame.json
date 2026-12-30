@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "look=metal": {
+      "model": "skycrawler:block/frame"
+    },
+    "look=copper": {
+      "model": "minecraft:block/cut_copper"
+    },
+    "look=hidden": {
+      "model": "skycrawler:block/hidden"
+    },
+    "look=light": {
+      "model": "skycrawler:block/hidden"
+    }
+  }
+}

@@ -9,9 +9,9 @@ pluginManagement {
     }
 }
 
-rootProject.name = "skitterfall"
+rootProject.name = "skycrawler"
 
 // The game logic on its own (plain Java, unit-tested).
-include("skitterfall-core")
+include("skycrawler-core")
 // The Fabric mod for Minecraft Java Edition 26.4.
-include("skitterfall-fabric")
+include("skycrawler-fabric")

@@ -1,8 +1,8 @@
-# Skitterfall
+# Skycrawler
 
 A Fabric mod that builds a giant arcade shooter in the Minecraft world. A long creature hangs in the sky, drops onto a wall-sized board, and crawls down it row by row. You stand well back and shoot it before it lands.
 
-This is an early version (0.4.0). "Skitterfall" is a working title.
+This is an early version (0.5.0).
 
 Target: Minecraft Java Edition 26.4, Fabric Loader 0.20.1, Fabric API 0.169.2+26.4, JDK 25. The build setup is the same as Blockfall's.
 
@@ -10,17 +10,17 @@ Target: Minecraft Java Edition 26.4, Fabric Loader 0.20.1, Fabric API 0.169.2+26
 
 ```
 ./gradlew test                            # the game-rule unit tests
-./gradlew :skitterfall-fabric:runClient   # start Minecraft with the mod
+./gradlew :skycrawler-fabric:runClient    # start Minecraft with the mod
 ./gradlew build                           # build the mod jar
 ```
 
-The jar ends up in `skitterfall-fabric/build/libs/skitterfall-0.4.0+26.4.jar`. To play outside the dev environment, put it in your `mods` folder along with Fabric API for 26.4.
+The jar ends up in `skycrawler-fabric/build/libs/skycrawler-0.5.0+26.4.jar`. To play outside the dev environment, put it in your `mods` folder along with Fabric API for 26.4.
 
 Every push to `main` on GitHub builds the jar, runs the unit tests, and plays a real game on a dedicated server, twice (the second time after a restart). Results go to the `builds` branch.
 
 ## Playing
 
-1. Get a **Skitterfall Base** and a **Skitterfall Remote** from the Tools & Utilities creative tab, or craft them:
+1. Get a **Skycrawler Base** and a **Skycrawler Remote** from the Tools & Utilities creative tab, or craft them:
 
    ```
    Base                              Remote
@@ -76,12 +76,12 @@ When a game ends, the player whose click started it gets experience and emeralds
 | Normal | 100% | same | same |
 | Hard | 150% | same | same |
 
-To change them, edit `skitterfall-core/.../Rewards.java`.
+To change them, edit `skycrawler-core/.../Rewards.java`.
 
 ## Tuning
 
-- **How it plays:** speeds, shots, lives, points, falling blocks, the golden moth and board size are in `skitterfall-core/.../GameRules.java`. The Easy, Normal and Hard presets are in `Difficulty.java`.
-- **How it looks:** each theme is one entry in `skitterfall-fabric/.../game/BlockTheme.java`.
+- **How it plays:** speeds, shots, lives, points, falling blocks, the golden moth and board size are in `skycrawler-core/.../GameRules.java`. The Easy, Normal and Hard presets are in `Difficulty.java`.
+- **How it looks:** each theme is one entry in `skycrawler-fabric/.../game/BlockTheme.java`.
 - **How smoothly things glide:** the `*_GLIDE` numbers at the top of `BoardVisuals.java`. Higher is smoother, but what you see trails further behind where things really are.
 
 If you change the board width, also check `REACH` in `BoardOwnership.java`.
@@ -90,7 +90,7 @@ If you change the board width, also check `REACH` in `BoardOwnership.java`.
 
 For operators. Each acts on the nearest base within 64 blocks.
 
-`/skitterfall start [easy|normal|hard]`, `stop`, `pause`, `resume`, `status`, `fire`
+`/skycrawler start [easy|normal|hard]`, `stop`, `pause`, `resume`, `status`, `fire`
 
 ## Check in the game
 
@@ -106,5 +106,5 @@ These need a person looking at the screen:
 
 | Module | What it is |
 | --- | --- |
-| `skitterfall-core` | The whole game with no Minecraft code: `SkitterGame` (the game), `Creature`, `Field` (obstacles), `Aim` (look-to-steer), rules and high scores |
-| `skitterfall-fabric` | The mod: `GameBaseBlockEntity` runs the game and places the obstacle blocks, `BoardVisuals` draws everything that moves, `RemoteControl` and `RemoteKeys` handle the Remote |
+| `skycrawler-core` | The whole game with no Minecraft code: `SkycrawlerGame` (the game), `Creature`, `Field` (obstacles), `Aim` (look-to-steer), rules and high scores |
+| `skycrawler-fabric` | The mod: `GameBaseBlockEntity` runs the game and places the obstacle blocks, `BoardVisuals` draws everything that moves, `RemoteControl` and `RemoteKeys` handle the Remote |
