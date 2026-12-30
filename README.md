@@ -2,7 +2,7 @@
 
 A Fabric mod that builds a giant arcade shooter in the Minecraft world. A long creature hangs in the sky, drops onto a wall-sized board, and crawls down it row by row. You stand well back and shoot it before it lands.
 
-This is a first playable version (0.1.0). "Skitterfall" is a working title.
+This is an early version (0.2.0). "Skitterfall" is a working title.
 
 Target: Minecraft Java Edition 26.4, Fabric Loader 0.20.1, Fabric API 0.169.2+26.4, JDK 25. The build setup is the same as Blockfall's.
 
@@ -14,7 +14,7 @@ Target: Minecraft Java Edition 26.4, Fabric Loader 0.20.1, Fabric API 0.169.2+26
 ./gradlew build                           # build the mod jar
 ```
 
-The jar ends up in `skitterfall-fabric/build/libs/skitterfall-0.1.0+26.4.jar`. To play outside the dev environment, put it in your `mods` folder along with Fabric API for 26.4.
+The jar ends up in `skitterfall-fabric/build/libs/skitterfall-0.2.0+26.4.jar`. To play outside the dev environment, put it in your `mods` folder along with Fabric API for 26.4.
 
 Every push to `main` on GitHub builds the jar, runs the unit tests, and plays a real game on a dedicated server, twice (the second time after a restart). Results go to the `builds` branch.
 
@@ -50,12 +50,14 @@ Sneak + right-click the base stops the game; again puts the board away.
 - A segment you hit becomes an obstacle, and cuts the creature in two. Each part gets its own head.
 - An obstacle breaks after 3 hits and changes material as it wears. The creature crushes any it comes down on.
 - Only 2 shots can be in the air at once, so a miss costs you time.
+- From wave 2, blocks drop straight down from the sky, more often each wave, leaving obstacles behind them. One hit destroys one, and about a third come down right over your ship. If one lands on you, you lose a life.
 - If a head reaches the bottom row you lose one of 3 lives, and the wave starts again.
 - Clear every segment to win the wave. The next creature is longer, there are more obstacles, and every second wave is faster.
 
 | | Points |
 | --- | --- |
 | Head | 50 |
+| Falling block | 75 |
 | Body segment | 10 |
 | Breaking an obstacle | 1 |
 | Clearing wave *n* | 100 x *n* |
@@ -64,7 +66,7 @@ Each base keeps its own top-5 high scores.
 
 ## Tuning
 
-- **How it plays:** speeds, shots, lives, points and board size are in `skitterfall-core/.../GameRules.java`. The Easy, Normal and Hard presets are in `Difficulty.java`.
+- **How it plays:** speeds, shots, lives, points, falling blocks and board size are in `skitterfall-core/.../GameRules.java`. The Easy, Normal and Hard presets are in `Difficulty.java`.
 - **How it looks:** each theme is one entry in `skitterfall-fabric/.../game/BlockTheme.java`.
 - **How smoothly things glide:** the `*_GLIDE` numbers at the top of `BoardVisuals.java`. Higher is smoother, but what you see trails further behind where things really are.
 

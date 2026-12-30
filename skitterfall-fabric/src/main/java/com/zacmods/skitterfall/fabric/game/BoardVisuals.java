@@ -35,8 +35,8 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /**
- * Everything on a board that isn't a Board Cell or Frame block: the creature, the ship and its shots
- * (block display entities), the frame parts of the Glass and Light beams styles, hit flashes, effects
+ * Everything on a board that isn't a Board Cell or Frame block: the creature, falling blocks, the ship
+ * and its shots (block display entities), the frame parts of the Glass and Light beams styles, hit flashes, effects
  * and sounds, and the score text.
  *
  * <p>All of it is vanilla entities, particles and sounds sent from the server. Every entity is tagged
@@ -52,11 +52,13 @@ public final class BoardVisuals {
 	public static final String CREATURE_TAG = "skitterfall_creature";
 	public static final String SHIP_TAG = "skitterfall_ship";
 	public static final String SHOT_TAG = "skitterfall_shot";
+	public static final String FALLING_TAG = "skitterfall_falling";
 	public static final String FLASH_TAG = "skitterfall_flash";
 	public static final String DECOR_TAG = "skitterfall_decor";
 
 	/** Most ticks a display takes to glide to a new square. More is smoother but trails further behind the real position. */
 	private static final int CREATURE_GLIDE = 3;
+	private static final int FALLING_GLIDE = 2;
 	private static final int SHIP_GLIDE = 2;
 	private static final int SHOT_GLIDE = 1;
 	private static final int FLASH_TICKS = 4;
@@ -91,6 +93,9 @@ public final class BoardVisuals {
 	/** By segment id and shot id, which never change, so each keeps its display as the creature splits. */
 	private final Map<Integer, Shown> segments = new HashMap<>();
 	private final Map<Integer, Shown> shots = new HashMap<>();
+	/** Falling blocks and the bright streak above each, by the block's id. */
+	private final Map<Integer, Shown> falling = new HashMap<>();
+	private final Map<Integer, Shown> streaks = new HashMap<>();
 	private final List<Shown> ship = new ArrayList<>();
 	private final List<Flash> flashes = new ArrayList<>();
 	private final List<Display.BlockDisplay> frameDecor = new ArrayList<>();
@@ -194,6 +199,20 @@ public final class BoardVisuals {
 				burst(level, at, theme.obstacle(3).vanillaLook(), 8);
 				play(level, at, SoundEvents.DEEPSLATE.breakSound().orElseThrow().value(), 2.0f, 0.8f);
 			}
+			case GameEvent.BlockFalling block -> play(level, geometry.cell(block.at().x(), geometry.height() - 1),
+					SoundEvents.NOTE_BLOCK_PLING, LOUD, 0.5f);
+			case GameEvent.FallingHit hit -> {
+				BlockPos at = geometry.cell(hit.at().x(), hit.at().y());
+				burst(level, at, theme.obstacle(3).vanillaLook(), 16);
+				flash(level, at, 2.0f);
+				play(level, at, SoundEvents.AMETHYST_BLOCK_CHIME, LOUD, 0.9f);
+				play(level, at, SoundEvents.STONE.breakSound().orElseThrow().value(), LOUD, 0.8f);
+			}
+			case GameEvent.FallingMissed missed -> {
+				BlockPos at = geometry.cell(missed.at().x(), missed.at().y());
+				burst(level, at, theme.obstacle(3).vanillaLook(), 16);
+				play(level, at, SoundEvents.DEEPSLATE.breakSound().orElseThrow().value(), LOUD, 0.6f);
+			}
 			case GameEvent.WaveCleared cleared -> play(level, geometry.cell(geometry.width() / 2, geometry.height() / 2),
 					SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, LOUD, 1.2f);
 			case GameEvent.LifeLost lost -> {
@@ -217,6 +236,7 @@ public final class BoardVisuals {
 			return;
 		}
 		updateCreatures(level, geometry, game);
+		updateFalling(level, geometry, game);
 		updateShots(level, geometry, game);
 		updateShip(level, geometry, game.shipX());
 		updateText(level, geometry, (gameHeader != null && !gameHeader.equals("?") ? gameHeader + "\n" : "")
@@ -248,6 +268,38 @@ public final class BoardVisuals {
 			}
 		}
 		discardMissing(segments, alive);
+	}
+
+	/**
+	 * A falling block looks like a fresh obstacle, since that's what it leaves behind, but bigger, lit up
+	 * and with a bright streak above it, so it can't be mistaken for one that's standing still.
+	 */
+	private void updateFalling(ServerLevel level, BoardGeometry geometry, SkitterGame game) {
+		Set<Integer> alive = new HashSet<>();
+		for (SkitterGame.Falling block : game.falling()) {
+			alive.add(block.id());
+			BlockPos at = geometry.cell(block.pos().x(), block.pos().y());
+			follow(level, falling, block.id(), theme.obstacle(3).vanillaLook(), at,
+					new Vector3f(-0.15f, -0.15f, -0.15f), new Vector3f(1.3f, 1.3f, 1.3f));
+			follow(level, streaks, block.id(), CellMaterial.SEA_LANTERN.vanillaLook(), at,
+					new Vector3f(0.3f, 1.15f, 0.3f), new Vector3f(0.4f, 3.5f, 0.4f));
+		}
+		discardMissing(falling, alive);
+		discardMissing(streaks, alive);
+	}
+
+	/** Moves a falling part to a square, making it first if it isn't there or the theme changed. */
+	private void follow(ServerLevel level, Map<Integer, Shown> parts, int id, BlockState look, BlockPos at,
+			Vector3f offset, Vector3f scale) {
+		Shown shown = parts.get(id);
+		if (shown == null || shown.display.isRemoved()) {
+			shown = new Shown(spawn(level, look, at, offset, scale, FALLING_TAG, true, FALLING_GLIDE), look);
+			parts.put(id, shown);
+		} else if (shown.look != look) {
+			((BlockDisplayAccessor) shown.display).skitterfall$setBlockState(look);
+			shown.look = look;
+		}
+		moveTo(shown.display, at);
 	}
 
 	private void updateShots(ServerLevel level, BoardGeometry geometry, SkitterGame game) {
@@ -327,6 +379,8 @@ public final class BoardVisuals {
 	private void discardGame() {
 		discardMissing(segments, Set.of());
 		discardMissing(shots, Set.of());
+		discardMissing(falling, Set.of());
+		discardMissing(streaks, Set.of());
 		discardShip();
 	}
 
@@ -373,6 +427,8 @@ public final class BoardVisuals {
 		Set<Entity> owned = new HashSet<>(frameDecor);
 		segments.values().forEach(s -> owned.add(s.display));
 		shots.values().forEach(s -> owned.add(s.display));
+		falling.values().forEach(s -> owned.add(s.display));
+		streaks.values().forEach(s -> owned.add(s.display));
 		ship.forEach(s -> owned.add(s.display));
 		flashes.forEach(f -> owned.add(f.display));
 		if (scoreText != null) {

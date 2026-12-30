@@ -40,6 +40,23 @@ public final class GameRules {
     public static final int WAVE_DELAY = 30;
     public static final int LIFE_LOST_DELAY = 50;
 
+    /** Blocks start dropping from the sky in this wave. */
+    public static final int FALLING_FROM_WAVE = 2;
+    /** Rows above the board where a falling block appears, so it can be seen coming. */
+    public static final int FALLING_START_ABOVE = 8;
+    /** Ticks a falling block takes to drop one square. */
+    public static final int FALLING_STEP_TICKS = 2;
+    /** Longest and shortest wait between falling blocks, before the random part. Each wave is a step shorter. */
+    public static final int FALLING_LONGEST_WAIT = 220;
+    public static final int FALLING_SHORTEST_WAIT = 100;
+    public static final int FALLING_WAIT_STEP = 20;
+    public static final int FALLING_RANDOM_WAIT = 80;
+    /** One in this many falling blocks comes down right over the ship. */
+    public static final int FALLING_AIMED = 3;
+    /** A falling block leaves an obstacle in one in this many of the empty squares it passes. */
+    public static final int FALLING_TRAIL = 7;
+    public static final int FALLING_POINTS = 75;
+
     public static final int BODY_POINTS = 10;
     public static final int HEAD_POINTS = 50;
     public static final int OBSTACLE_POINTS = 1;
@@ -52,6 +69,11 @@ public final class GameRules {
     /** Ticks per square for a wave (1 is the first). */
     public static int stepTicks(Difficulty difficulty, int wave) {
         return Math.max(MIN_STEP_TICKS, difficulty.startStepTicks() - (wave - 1) / WAVES_PER_SPEEDUP);
+    }
+
+    /** Shortest wait before the next falling block in a wave; up to {@link #FALLING_RANDOM_WAIT} is added. */
+    public static int fallingWait(int wave) {
+        return Math.max(FALLING_SHORTEST_WAIT, FALLING_LONGEST_WAIT - FALLING_WAIT_STEP * (wave - FALLING_FROM_WAVE));
     }
 
     /** Segments in a wave's creature. */

@@ -14,10 +14,17 @@ import java.util.Set;
  * whenever a wall or an obstacle stops it. The ship slides along the bottom row and shoots straight up.
  * A segment that's hit turns into an obstacle and cuts the creature in two. Clear every segment to win
  * the wave; if any head reaches the bottom row, you lose a life.
+ *
+ * <p>From wave 2, single blocks also drop straight down, leaving obstacles behind them. They can be shot
+ * or dodged; one that lands on the ship costs a life too.
  */
 public final class SkitterGame {
     /** A shot on its way up. The id never changes while it flies. */
     public record Shot(int id, Pos pos) {
+    }
+
+    /** A block on its way down from the sky. The id never changes. */
+    public record Falling(int id, Pos pos) {
     }
 
     private final Difficulty difficulty;
@@ -25,6 +32,7 @@ public final class SkitterGame {
     private Field field = new Field(GameRules.WIDTH, GameRules.HEIGHT);
     private final List<Creature> creatures = new ArrayList<>();
     private final List<Shot> shots = new ArrayList<>();
+    private final List<Falling> falling = new ArrayList<>();
     private final List<GameEvent> events = new ArrayList<>();
 
     private int nextId = 1;
@@ -37,6 +45,10 @@ public final class SkitterGame {
     /** Ticks the creature still hangs in the sky before it moves. */
     private int delay;
     private int stepTimer;
+    /** Ticks until the next block falls, and until the ones in the air drop another square. */
+    private int fallTimer;
+    private int fallStepTimer;
+    private boolean fallenBefore;
     private boolean started;
     private boolean over;
     private boolean paused;
@@ -114,6 +126,10 @@ public final class SkitterGame {
         if (over) {
             return;
         }
+        dropBlocks();
+        if (over) {
+            return;
+        }
         moveShots();
         fire();
         if (creatures.isEmpty()) {
@@ -164,10 +180,55 @@ public final class SkitterGame {
                 events.add(new GameEvent.ObstacleCrushed(head));
             }
             if (head.y() <= 0) {
-                loseLife(head);
+                loseLife(head, GameEvent.Cause.CREATURE);
                 return;
             }
         }
+    }
+
+    private void dropBlocks() {
+        if (wave >= GameRules.FALLING_FROM_WAVE && delay == 0 && falling.isEmpty() && --fallTimer <= 0) {
+            fallTimer = nextFallWait();
+            int x = random.nextInt(GameRules.FALLING_AIMED) == 0 ? shipX : random.nextInt(GameRules.WIDTH);
+            Pos at = new Pos(x, GameRules.HEIGHT + GameRules.FALLING_START_ABOVE);
+            falling.add(new Falling(nextId++, at));
+            fallStepTimer = GameRules.FALLING_STEP_TICKS;
+            events.add(new GameEvent.BlockFalling(at, !fallenBefore));
+            fallenBefore = true;
+            return;
+        }
+        if (falling.isEmpty() || --fallStepTimer > 0) {
+            return;
+        }
+        fallStepTimer = GameRules.FALLING_STEP_TICKS;
+        List<Falling> dropping = new ArrayList<>(falling);
+        falling.clear();
+        for (Falling block : dropping) {
+            leaveTrail(block.pos());
+            Pos next = new Pos(block.pos().x(), block.pos().y() - 1);
+            if (next.y() > 0) {
+                falling.add(new Falling(block.id(), next));
+            } else if (next.x() == shipX) {
+                loseLife(next, GameEvent.Cause.FALLING_BLOCK);
+                return;
+            } else {
+                events.add(new GameEvent.FallingMissed(next));
+            }
+        }
+    }
+
+    /** Sometimes leaves an obstacle in the square a falling block just left, but never in the bottom rows. */
+    private void leaveTrail(Pos at) {
+        if (at.y() >= GameRules.HEIGHT || at.y() < GameRules.LOWEST_START_OBSTACLE
+                || random.nextInt(GameRules.FALLING_TRAIL) != 0 || field.get(at.x(), at.y()) > 0
+                || creatures.stream().anyMatch(c -> c.indexAt(at.x(), at.y()) >= 0)) {
+            return;
+        }
+        field.set(at.x(), at.y(), GameRules.OBSTACLE_HITS);
+    }
+
+    private int nextFallWait() {
+        return GameRules.fallingWait(wave) + random.nextInt(GameRules.FALLING_RANDOM_WAIT);
     }
 
     private void moveShots() {
@@ -201,8 +262,16 @@ public final class SkitterGame {
         }
     }
 
-    /** A shot in a square: hits the segment there, or else the obstacle. True if it hit something. */
+    /** A shot in a square: hits the falling block there, or else the segment, or else the obstacle. True if it hit something. */
     private boolean hit(int x, int y) {
+        for (Falling block : falling) {
+            if (block.pos().x() == x && block.pos().y() == y) {
+                falling.remove(block);
+                score += GameRules.FALLING_POINTS;
+                events.add(new GameEvent.FallingHit(block.id(), block.pos(), GameRules.FALLING_POINTS));
+                return true;
+            }
+        }
         for (int c = 0; c < creatures.size(); c++) {
             Creature creature = creatures.get(c);
             int i = creature.indexAt(x, y);
@@ -230,10 +299,11 @@ public final class SkitterGame {
         return true;
     }
 
-    private void loseLife(Pos at) {
+    private void loseLife(Pos at, GameEvent.Cause cause) {
         lives--;
-        events.add(new GameEvent.LifeLost(at, lives));
+        events.add(new GameEvent.LifeLost(at, lives, cause));
         shots.clear();
+        falling.clear();
         if (lives <= 0) {
             gameOver(GameEvent.Reason.LANDED);
             return;
@@ -247,6 +317,7 @@ public final class SkitterGame {
         over = true;
         creatures.clear();
         shots.clear();
+        falling.clear();
         releaseAll();
         events.add(new GameEvent.GameOver(reason, score, wave));
     }
@@ -263,6 +334,7 @@ public final class SkitterGame {
         creatures.add(new Creature(segments, random.nextInt(2) == 0 ? -1 : 1));
         delay = GameRules.WAVE_DELAY;
         stepTimer = 0;
+        fallTimer = nextFallWait();
     }
 
     /** Puts obstacles on random empty squares, away from the bottom rows. */
@@ -304,6 +376,14 @@ public final class SkitterGame {
             }
         }
         put(b, "creatures", c);
+        put(b, "fallTimer", fallTimer);
+        put(b, "fallStep", fallStepTimer);
+        put(b, "fallenBefore", fallenBefore);
+        StringBuilder f = new StringBuilder();
+        for (Falling block : falling) {
+            f.append(f.isEmpty() ? "" : "/").append(block.id()).append(':').append(block.pos().x()).append(':').append(block.pos().y());
+        }
+        put(b, "falling", f);
         return b.toString();
     }
 
@@ -340,6 +420,20 @@ public final class SkitterGame {
                 }
                 game.creatures.add(new Creature(segments, Integer.parseInt(parts[0]) < 0 ? -1 : 1));
             }
+            // Games saved by 0.1.0 have none of these.
+            game.fallTimer = Integer.parseInt(m.getOrDefault("fallTimer", String.valueOf(GameRules.FALLING_LONGEST_WAIT)));
+            game.fallStepTimer = Integer.parseInt(m.getOrDefault("fallStep", "0"));
+            game.fallenBefore = Boolean.parseBoolean(m.getOrDefault("fallenBefore", "false"));
+            for (String f : m.getOrDefault("falling", "").split("/")) {
+                if (!f.isEmpty()) {
+                    String[] s = f.split(":");
+                    int x = Integer.parseInt(s[1]);
+                    if (x < 0 || x >= GameRules.WIDTH) {
+                        throw new IllegalArgumentException("Falling block off the board");
+                    }
+                    game.falling.add(new Falling(Integer.parseInt(s[0]), new Pos(x, Integer.parseInt(s[2]))));
+                }
+            }
             game.started = true;
             game.paused = true;
             return game;
@@ -371,6 +465,11 @@ public final class SkitterGame {
 
     public List<Shot> shots() {
         return List.copyOf(shots);
+    }
+
+    /** Blocks on their way down from the sky. */
+    public List<Falling> falling() {
+        return List.copyOf(falling);
     }
 
     public int shipX() {

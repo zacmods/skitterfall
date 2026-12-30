@@ -29,8 +29,26 @@ public sealed interface GameEvent {
     record WaveCleared(int wave, int points) implements GameEvent {
     }
 
-    /** A creature reached the bottom row at {@code at}. */
-    record LifeLost(Pos at, int livesLeft) implements GameEvent {
+    /** A block has appeared in the sky and is coming down; {@code first} is true once per game. */
+    record BlockFalling(Pos at, boolean first) implements GameEvent {
+    }
+
+    /** A falling block was shot out of the air. */
+    record FallingHit(int id, Pos at, int points) implements GameEvent {
+    }
+
+    /** A falling block reached the bottom row and missed the ship. */
+    record FallingMissed(Pos at) implements GameEvent {
+    }
+
+    record LifeLost(Pos at, int livesLeft, Cause cause) implements GameEvent {
+    }
+
+    enum Cause {
+        /** A creature reached the bottom row. */
+        CREATURE,
+        /** A falling block came down on the ship. */
+        FALLING_BLOCK
     }
 
     record GameOver(Reason reason, long score, int wave) implements GameEvent {

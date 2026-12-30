@@ -29,14 +29,14 @@ import net.minecraft.world.level.block.Blocks;
 /**
  * An end-to-end check that runs only when the environment variable SKITTERFALL_SMOKE_TEST is set (the
  * GitHub build does this with a real dedicated server). It places a base, plays until it clears a
- * wave, and checks the world at each step, then shuts the server down. Never active in normal play.
+ * wave and a block has fallen, and checks the world at each step, then shuts the server down. Never active in normal play.
  */
 public final class SmokeTest {
 	private static final String PREFIX = "[Skitterfall smoke test] ";
 	private static final BlockPos BASE = new BlockPos(8, 200, 8);
 	/** A spot no board owns, for the orphan check: inside the forced chunks, outside the footprint. */
 	private static final BlockPos ORPHAN = new BlockPos(8, 240, 12);
-	/** Longest the automatic player gets to clear wave 1. */
+	/** Longest the automatic player gets to clear wave 1 and see a block fall in wave 2. */
 	private static final int PLAY_TICKS = 2400;
 
 	/** 1: play, check everything, then leave a game running and save. 2: check that game came back. */
@@ -46,6 +46,8 @@ public final class SmokeTest {
 	private static int tick;
 	private static boolean finished;
 	private static long lastScore;
+	/** Whether a falling block has been seen in the air. */
+	private static boolean sawFalling;
 
 	private SmokeTest() {
 	}
@@ -153,14 +155,16 @@ public final class SmokeTest {
 				// Play: stay under the lowest head and keep shooting, checking the world every tick.
 				SkitterGame game = game(level);
 				checkWorldMatches(level, geometry);
-				if (game.wave() > 1) {
-					pass("cleared wave 1 with score " + game.score() + "; the world matched the game every tick");
+				sawFalling |= !game.falling().isEmpty();
+				if (game.wave() > 1 && sawFalling && game.falling().isEmpty()) {
+					pass("cleared wave 1 and a block fell in wave " + game.wave() + "; score " + game.score()
+							+ ", and the world matched the game every tick");
 					lastScore = game.score();
 					base(level).stop();
 					next();
 					return;
 				}
-				check(tick < PLAY_TICKS, "the automatic player couldn't clear wave 1");
+				check(tick < PLAY_TICKS, "the automatic player couldn't clear wave 1, or nothing fell");
 				Creature lowest = game.creatures().get(0);
 				for (Creature c : game.creatures()) {
 					if (c.head().y() < lowest.head().y()) {
@@ -177,7 +181,7 @@ public final class SmokeTest {
 					check(!base(level).isRunning(), "game still running after stop");
 					check(countCells(level, geometry) == 0, "cells left after stop: " + countCells(level, geometry));
 					check(count(level, BoardVisuals.CREATURE_TAG) + count(level, BoardVisuals.SHIP_TAG)
-							+ count(level, BoardVisuals.SHOT_TAG) + count(level, BoardVisuals.FLASH_TAG) == 0,
+							+ count(level, BoardVisuals.SHOT_TAG) + count(level, BoardVisuals.FALLING_TAG) + count(level, BoardVisuals.FLASH_TAG) == 0,
 							"displays left after stop");
 					check(base(level).highScores().best() == lastScore, "the stopped game isn't on the high-score table");
 					pass("stop crumbled the obstacles, removed everything moving and recorded the score");
@@ -252,6 +256,8 @@ public final class SmokeTest {
 				+ count(level, BoardVisuals.CREATURE_TAG));
 		check(count(level, BoardVisuals.SHOT_TAG) == game.shots().size(), "expected " + game.shots().size()
 				+ " shot displays, found " + count(level, BoardVisuals.SHOT_TAG));
+		check(count(level, BoardVisuals.FALLING_TAG) == 2 * game.falling().size(), "expected a block and a streak for each of "
+				+ game.falling().size() + " falling, found " + count(level, BoardVisuals.FALLING_TAG));
 		check(count(level, BoardVisuals.SHIP_TAG) == 2, "expected 2 ship parts, found " + count(level, BoardVisuals.SHIP_TAG));
 		check(countText(level) == 1, "expected 1 score text, found " + countText(level));
 	}

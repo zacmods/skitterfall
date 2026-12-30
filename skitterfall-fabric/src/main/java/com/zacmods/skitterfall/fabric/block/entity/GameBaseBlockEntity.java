@@ -279,9 +279,15 @@ public class GameBaseBlockEntity extends BlockEntity {
 	private boolean handleEvent(ServerLevel level, GameEvent event) {
 		switch (event) {
 			case GameEvent.WaveStarted started -> popupNearby(level, "Wave " + started.wave());
+			case GameEvent.BlockFalling block -> {
+				if (block.first()) {
+					popupNearby(level, "Look out above!");
+				}
+			}
 			case GameEvent.LifeLost lost -> {
 				if (lost.livesLeft() > 0) {
-					popupNearby(level, "It landed! " + lost.livesLeft() + (lost.livesLeft() == 1 ? " life" : " lives") + " left");
+					popupNearby(level, (lost.cause() == GameEvent.Cause.FALLING_BLOCK ? "Squashed! " : "It landed! ")
+							+ lost.livesLeft() + (lost.livesLeft() == 1 ? " life" : " lives") + " left");
 				}
 			}
 			case GameEvent.GameOver over -> {

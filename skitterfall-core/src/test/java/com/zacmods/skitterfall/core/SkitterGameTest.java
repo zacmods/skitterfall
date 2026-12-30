@@ -141,6 +141,7 @@ class SkitterGameTest {
         tick(game, 1);
         GameEvent.LifeLost lost = of(game.drainEvents(), GameEvent.LifeLost.class).get(0);
         assertEquals(new Pos(0, 0), lost.at());
+        assertEquals(GameEvent.Cause.CREATURE, lost.cause());
         assertEquals(2, game.lives());
         assertFalse(game.isOver());
         assertEquals(1, game.wave());
@@ -232,6 +233,128 @@ class SkitterGameTest {
         assertThrows(IllegalArgumentException.class, () -> SkitterGame.load("v=1;x"));
     }
 
+    /** Wave 2 with a creature far up in a corner, and one block falling at (x, y). */
+    private static SkitterGame withFalling(Field field, int ship, int x, int y) {
+        SkitterGame game = SkitterGame.load("v=1;difficulty=NORMAL;random=1;nextId=100;ship=" + ship
+                + ";score=0;wave=2;lives=3;delay=0;step=0;field=" + field.save() + ";creatures=1,1:0:27"
+                + ";fallTimer=9999;fallStep=1;fallenBefore=true;falling=50:" + x + ":" + y);
+        game.setPaused(false);
+        return game;
+    }
+
+    @Test
+    void nothingFallsInWaveOneThenBlocksDropFromAboveTheBoard() {
+        SkitterGame game = started(4);
+        while (game.lives() == GameRules.LIVES) {
+            game.tick();
+            assertTrue(game.falling().isEmpty());
+        }
+        SkitterGame second = scene(empty(), "1,1:12:2", 13);
+        second.press(Input.FIRE);
+        tick(second, 2);
+        second.release(Input.FIRE);
+        assertEquals(2, second.wave());
+        second.drainEvents();
+        int longest = GameRules.WAVE_DELAY + GameRules.fallingWait(2) + GameRules.FALLING_RANDOM_WAIT;
+        for (int i = 0; i <= longest && second.falling().isEmpty(); i++) {
+            second.tick();
+        }
+        assertEquals(1, second.falling().size());
+        assertEquals(GameRules.HEIGHT + GameRules.FALLING_START_ABOVE, second.falling().get(0).pos().y());
+        assertTrue(of(second.drainEvents(), GameEvent.BlockFalling.class).get(0).first());
+    }
+
+    @Test
+    void aFallingBlockCanBeShot() {
+        SkitterGame game = withFalling(empty(), 6, 6, 12);
+        game.press(Input.FIRE);
+        game.release(Input.FIRE);
+        tick(game, 10);
+        assertTrue(game.falling().isEmpty());
+        assertEquals(GameRules.FALLING_POINTS, game.score());
+        assertEquals(3, game.lives());
+    }
+
+    /** Falling down and shooting up: they must meet whatever the distance between them (closer than row 3 is too late to fire). */
+    @Test
+    void shotsNeverPassThroughAFallingBlock() {
+        for (int y = 3; y < GameRules.HEIGHT; y++) {
+            for (int wait = 0; wait < 2; wait++) {
+                SkitterGame game = withFalling(empty(), 6, 6, y);
+                tick(game, wait);
+                game.press(Input.FIRE);
+                game.release(Input.FIRE);
+                tick(game, 25);
+                assertEquals(GameRules.FALLING_POINTS, game.score(), "from row " + y);
+            }
+        }
+    }
+
+    @Test
+    void aFallingBlockOnTheShipCostsALifeAndBesideItDoesNot() {
+        SkitterGame hit = withFalling(empty(), 6, 6, 2);
+        tick(hit, 4);
+        assertEquals(2, hit.lives());
+        GameEvent.LifeLost lost = of(hit.drainEvents(), GameEvent.LifeLost.class).get(0);
+        assertEquals(GameEvent.Cause.FALLING_BLOCK, lost.cause());
+        assertTrue(hit.falling().isEmpty());
+
+        SkitterGame missed = withFalling(empty(), 7, 6, 2);
+        tick(missed, 4);
+        assertEquals(3, missed.lives());
+        assertEquals(new Pos(6, 0), of(missed.drainEvents(), GameEvent.FallingMissed.class).get(0).at());
+        assertTrue(missed.falling().isEmpty());
+    }
+
+    @Test
+    void fallingBlocksLeaveObstaclesOnlyInTheirColumnAndNeverLow() {
+        int left = 0;
+        for (int x = 2; x < GameRules.WIDTH; x++) {
+            Field field = empty();
+            field.set(x, 10, 1);
+            SkitterGame game = withFalling(field, 0, x, GameRules.HEIGHT + 3);
+            tick(game, 70);
+            assertEquals(1, game.field().get(x, 10), "an obstacle it passes stays as it was");
+            for (int y = 0; y < GameRules.HEIGHT; y++) {
+                for (int col = 0; col < GameRules.WIDTH; col++) {
+                    if (game.field().get(col, y) > 0) {
+                        assertEquals(x, col);
+                        assertTrue(y >= GameRules.LOWEST_START_OBSTACLE);
+                        left++;
+                    }
+                }
+            }
+        }
+        assertTrue(left > GameRules.WIDTH, "expected a trail, found " + left);
+    }
+
+    @Test
+    void aGameSavedByTheFirstVersionStillLoads() {
+        // What 0.1.0 wrote: nothing about falling blocks.
+        String old = "v=1;difficulty=EASY;random=77;nextId=40;ship=3;score=250;wave=3;lives=2;delay=0;step=1;field="
+                + empty().save() + ";creatures=1,1:9:20,2:8:20";
+        SkitterGame game = SkitterGame.load(old);
+        assertTrue(game.falling().isEmpty());
+        assertEquals(250, game.score());
+        game.setPaused(false);
+        for (int i = 0; i < 400 && game.falling().isEmpty(); i++) {
+            game.tick();
+        }
+        assertEquals(1, game.falling().size());
+    }
+
+    @Test
+    void aGameSavedWithABlockInTheAirCarriesOnExactly() {
+        SkitterGame a = withFalling(empty(), 6, 9, 20);
+        tick(a, 5);
+        SkitterGame b = SkitterGame.load(a.save());
+        b.setPaused(false);
+        assertEquals(a.falling(), b.falling());
+        tick(a, 1500);
+        tick(b, 1500);
+        assertEquals(a.save(), b.save());
+    }
+
     /** Whatever the player does, the board stays consistent. */
     @Test
     void randomPlayNeverBreaksTheRules() {
@@ -268,6 +391,9 @@ class SkitterGameTest {
                         }
                         previous = s.pos();
                     }
+                }
+                for (SkitterGame.Falling f : game.falling()) {
+                    assertTrue(ids.add(f.id()) && f.pos().y() >= 1);
                 }
                 if (t % 500 == 0 && !game.isOver()) {
                     assertEquals(game.save(), SkitterGame.load(game.save()).save());
