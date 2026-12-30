@@ -372,6 +372,80 @@ class SkitterGameTest {
         assertEquals(a.save(), b.save());
     }
 
+    /** Wave 3 with a creature far off, and the bonus target with its middle at x. */
+    private static SkitterGame withBonus(int ship, int x, int direction) {
+        SkitterGame game = SkitterGame.load("v=1;difficulty=NORMAL;random=1;nextId=100;ship=" + ship
+                + ";score=0;wave=3;lives=3;delay=0;step=0;field=" + empty().save() + ";creatures=1,1:0:27"
+                + ";fallTimer=9999;bonusTimer=9999;bonusStep=" + GameRules.BONUS_STEP_TICKS + ";bonus=50:" + x + ":" + direction);
+        game.setPaused(false);
+        return game;
+    }
+
+    @Test
+    void theBonusTargetCrossesTheWholeBoardAndLeaves() {
+        SkitterGame game = started(2);
+        List<GameEvent> events = new ArrayList<>();
+        for (int i = 0; i <= GameRules.WAVE_DELAY + GameRules.BONUS_FIRST_WAIT; i++) {
+            game.tick();
+            events.addAll(game.drainEvents());
+        }
+        assertTrue(of(events, GameEvent.BonusAppeared.class).get(0).first());
+        Set<Integer> columns = new HashSet<>();
+        for (int i = 0; i < 200 && game.bonus() != null; i++) {
+            assertEquals(GameRules.BONUS_ROW, game.bonus().pos().y());
+            columns.add(game.bonus().pos().x());
+            game.tick();
+        }
+        assertEquals(null, game.bonus());
+        for (int x = 0; x < GameRules.WIDTH; x++) {
+            assertTrue(columns.contains(x));
+        }
+        assertEquals(0, game.score());
+        assertEquals(GameRules.LIVES, game.lives());
+    }
+
+    @Test
+    void theBonusTargetCanBeHitAnywhereAcrossIt() {
+        // A shot takes 16 ticks to get there, and it flies 5 squares meanwhile.
+        int hits = 0;
+        for (int ship = 10; ship <= 20; ship++) {
+            SkitterGame game = withBonus(ship, 10, 1);
+            game.press(Input.FIRE);
+            game.release(Input.FIRE);
+            tick(game, 30);
+            if (game.score() > 0) {
+                hits++;
+                assertEquals(GameRules.BONUS_POINTS + 3 * GameRules.BONUS_POINTS_PER_WAVE, game.score());
+                assertEquals(null, game.bonus());
+                assertEquals(3, game.lives());
+            }
+        }
+        assertEquals(1 + 2 * GameRules.BONUS_REACH, hits);
+    }
+
+    @Test
+    void theCreatureCannotBeHitInTheSky() {
+        SkitterGame game = SkitterGame.load("v=1;difficulty=NORMAL;random=1;nextId=100;ship=6;score=0;wave=1;lives=3"
+                + ";delay=500;step=0;field=" + empty().save() + ";creatures=1,1:6:28,2:6:29,3:6:30");
+        game.setPaused(false);
+        game.press(Input.FIRE);
+        tick(game, 100);
+        assertEquals(0, game.score());
+        assertEquals(3, game.creatures().get(0).segments().size());
+    }
+
+    @Test
+    void aGameSavedWithTheBonusTargetFlyingCarriesOnExactly() {
+        SkitterGame a = withBonus(3, 8, -1);
+        tick(a, 4);
+        SkitterGame b = SkitterGame.load(a.save());
+        b.setPaused(false);
+        assertEquals(a.bonus(), b.bonus());
+        tick(a, 1500);
+        tick(b, 1500);
+        assertEquals(a.save(), b.save());
+    }
+
     /** Whatever the player does, the board stays consistent. */
     @Test
     void randomPlayNeverBreaksTheRules() {

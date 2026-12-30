@@ -173,7 +173,8 @@ public class GameBaseBlockEntity extends BlockEntity {
 	private boolean boardLoaded(ServerLevel level) {
 		BoardGeometry g = geometry();
 		int last = g.width() + BoardVisuals.TEXT_GAP;
-		for (int x = -1; x < last; x += 8) {
+		// From x = -3: the bonus target starts and ends a little outside the frame.
+		for (int x = -3; x < last; x += 8) {
 			if (!level.isLoaded(g.cell(x, -1))) {
 				return false;
 			}
@@ -284,6 +285,12 @@ public class GameBaseBlockEntity extends BlockEntity {
 					popupNearby(level, "Look out above!");
 				}
 			}
+			case GameEvent.BonusAppeared appeared -> {
+				if (appeared.first()) {
+					popupNearby(level, "Bonus target up top!");
+				}
+			}
+			case GameEvent.BonusHit hit -> popupNearby(level, "Bonus! +" + hit.points());
 			case GameEvent.LifeLost lost -> {
 				if (lost.livesLeft() > 0) {
 					popupNearby(level, (lost.cause() == GameEvent.Cause.FALLING_BLOCK ? "Squashed! " : "It landed! ")

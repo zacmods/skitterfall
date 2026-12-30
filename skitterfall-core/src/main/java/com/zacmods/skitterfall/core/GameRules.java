@@ -59,6 +59,23 @@ public final class GameRules {
     public static final int FALLING_TRAIL = 7;
     public static final int FALLING_POINTS = 75;
 
+    /**
+     * The row the bonus target crosses: above the board, so it's never behind an obstacle, with a row's gap
+     * so it stands out. Shots fly this high.
+     */
+    public static final int BONUS_ROW = HEIGHT + 1;
+    /** Columns it reaches either side of its middle; a shot anywhere across it counts. */
+    public static final int BONUS_REACH = 1;
+    /** Ticks it takes to fly one square. */
+    public static final int BONUS_STEP_TICKS = 3;
+    /** Wait before a game's first one, then the wait between them, before the random part. */
+    public static final int BONUS_FIRST_WAIT = 160;
+    public static final int BONUS_WAIT = 450;
+    public static final int BONUS_RANDOM_WAIT = 300;
+    /** Worth this, plus a bit more each wave so it stays worth chasing. */
+    public static final int BONUS_POINTS = 200;
+    public static final int BONUS_POINTS_PER_WAVE = 50;
+
     public static final int BODY_POINTS = 10;
     public static final int HEAD_POINTS = 50;
     public static final int OBSTACLE_POINTS = 1;

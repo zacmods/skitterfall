@@ -16,7 +16,8 @@ import java.util.Set;
  * the wave; if any head reaches the bottom row, you lose a life.
  *
  * <p>From wave 2, single blocks also drop straight down, leaving obstacles behind them. They can be shot
- * or dodged; one that lands on the ship costs a life too.
+ * or dodged; one that lands on the ship costs a life too. Now and then a bonus target crosses above the
+ * board. It does no harm and is worth a lot.
  */
 public final class SkitterGame {
     /** A shot on its way up. The id never changes while it flies. */
@@ -25,6 +26,10 @@ public final class SkitterGame {
 
     /** A block on its way down from the sky. The id never changes. */
     public record Falling(int id, Pos pos) {
+    }
+
+    /** The bonus target: its middle square, and the way it's flying (1 right, -1 left). The id never changes. */
+    public record Bonus(int id, Pos pos, int direction) {
     }
 
     private final Difficulty difficulty;
@@ -49,6 +54,12 @@ public final class SkitterGame {
     private int fallTimer = GameRules.FALLING_FIRST_WAIT;
     private int fallStepTimer;
     private boolean fallenBefore;
+    /** The bonus target, or null when there isn't one. */
+    private Bonus bonus;
+    /** Ticks until the next bonus target, and until the one flying moves another square. */
+    private int bonusTimer = GameRules.BONUS_FIRST_WAIT;
+    private int bonusStepTimer;
+    private boolean bonusBefore;
     private boolean started;
     private boolean over;
     private boolean paused;
@@ -130,6 +141,7 @@ public final class SkitterGame {
         if (over) {
             return;
         }
+        flyBonus();
         moveShots();
         fire();
         if (creatures.isEmpty()) {
@@ -231,6 +243,29 @@ public final class SkitterGame {
         return GameRules.fallingWait(wave) + random.nextInt(GameRules.FALLING_RANDOM_WAIT);
     }
 
+    private void flyBonus() {
+        int outside = 1 + GameRules.BONUS_REACH;
+        if (bonus == null) {
+            if (delay == 0 && --bonusTimer <= 0) {
+                bonusTimer = GameRules.BONUS_WAIT + random.nextInt(GameRules.BONUS_RANDOM_WAIT);
+                int direction = random.nextInt(2) == 0 ? -1 : 1;
+                Pos at = new Pos(direction > 0 ? -outside : GameRules.WIDTH - 1 + outside, GameRules.BONUS_ROW);
+                bonus = new Bonus(nextId++, at, direction);
+                bonusStepTimer = GameRules.BONUS_STEP_TICKS;
+                events.add(new GameEvent.BonusAppeared(at, !bonusBefore));
+                bonusBefore = true;
+            }
+            return;
+        }
+        if (--bonusStepTimer > 0) {
+            return;
+        }
+        bonusStepTimer = GameRules.BONUS_STEP_TICKS;
+        int x = bonus.pos().x() + bonus.direction();
+        bonus = x < -outside || x > GameRules.WIDTH - 1 + outside ? null
+                : new Bonus(bonus.id(), new Pos(x, GameRules.BONUS_ROW), bonus.direction());
+    }
+
     private void moveShots() {
         List<Shot> flying = new ArrayList<>(shots);
         shots.clear();
@@ -240,7 +275,7 @@ public final class SkitterGame {
             boolean gone = hit(x, y);
             for (int i = 0; i < GameRules.SHOT_SPEED && !gone; i++) {
                 y++;
-                gone = y >= GameRules.HEIGHT || hit(x, y);
+                gone = y > GameRules.BONUS_ROW || hit(x, y);
             }
             if (!gone) {
                 shots.add(new Shot(shot.id(), new Pos(x, y)));
@@ -262,8 +297,15 @@ public final class SkitterGame {
         }
     }
 
-    /** A shot in a square: hits the falling block there, or else the segment, or else the obstacle. True if it hit something. */
+    /** A shot in a square: hits the bonus target there, or else the falling block, the segment or the obstacle. True if it hit something. */
     private boolean hit(int x, int y) {
+        if (bonus != null && y == bonus.pos().y() && Math.abs(x - bonus.pos().x()) <= GameRules.BONUS_REACH) {
+            int points = GameRules.BONUS_POINTS + GameRules.BONUS_POINTS_PER_WAVE * wave;
+            score += points;
+            events.add(new GameEvent.BonusHit(bonus.id(), bonus.pos(), points));
+            bonus = null;
+            return true;
+        }
         for (Falling block : falling) {
             if (block.pos().x() == x && block.pos().y() == y) {
                 falling.remove(block);
@@ -272,7 +314,8 @@ public final class SkitterGame {
                 return true;
             }
         }
-        for (int c = 0; c < creatures.size(); c++) {
+        // The creature can't be hit while it hangs in the sky.
+        for (int c = 0; y < GameRules.HEIGHT && c < creatures.size(); c++) {
             Creature creature = creatures.get(c);
             int i = creature.indexAt(x, y);
             if (i < 0) {
@@ -319,6 +362,7 @@ public final class SkitterGame {
         creatures.clear();
         shots.clear();
         falling.clear();
+        bonus = null;
         releaseAll();
         events.add(new GameEvent.GameOver(reason, score, wave));
     }
@@ -384,6 +428,10 @@ public final class SkitterGame {
             f.append(f.isEmpty() ? "" : "/").append(block.id()).append(':').append(block.pos().x()).append(':').append(block.pos().y());
         }
         put(b, "falling", f);
+        put(b, "bonusTimer", bonusTimer);
+        put(b, "bonusStep", bonusStepTimer);
+        put(b, "bonusBefore", bonusBefore);
+        put(b, "bonus", bonus == null ? "" : bonus.id() + ":" + bonus.pos().x() + ":" + bonus.direction());
         return b.toString();
     }
 
@@ -434,6 +482,16 @@ public final class SkitterGame {
                     game.falling.add(new Falling(Integer.parseInt(s[0]), new Pos(x, Integer.parseInt(s[2]))));
                 }
             }
+            // Or before 0.3.0, none of these.
+            game.bonusTimer = Integer.parseInt(m.getOrDefault("bonusTimer", String.valueOf(GameRules.BONUS_FIRST_WAIT)));
+            game.bonusStepTimer = Integer.parseInt(m.getOrDefault("bonusStep", "0"));
+            game.bonusBefore = Boolean.parseBoolean(m.getOrDefault("bonusBefore", "false"));
+            String flying = m.getOrDefault("bonus", "");
+            if (!flying.isEmpty()) {
+                String[] s = flying.split(":");
+                game.bonus = new Bonus(Integer.parseInt(s[0]), new Pos(Integer.parseInt(s[1]), GameRules.BONUS_ROW),
+                        Integer.parseInt(s[2]) < 0 ? -1 : 1);
+            }
             game.started = true;
             game.paused = true;
             return game;
@@ -470,6 +528,11 @@ public final class SkitterGame {
     /** Blocks on their way down from the sky. */
     public List<Falling> falling() {
         return List.copyOf(falling);
+    }
+
+    /** The bonus target crossing above the board, or null. */
+    public Bonus bonus() {
+        return bonus;
     }
 
     public int shipX() {

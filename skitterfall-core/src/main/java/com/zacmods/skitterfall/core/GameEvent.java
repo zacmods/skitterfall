@@ -41,6 +41,14 @@ public sealed interface GameEvent {
     record FallingMissed(Pos at) implements GameEvent {
     }
 
+    /** The bonus target has started across; {@code first} is true once per game. */
+    record BonusAppeared(Pos at, boolean first) implements GameEvent {
+    }
+
+    /** The bonus target was hit; {@code at} is its middle. */
+    record BonusHit(int id, Pos at, int points) implements GameEvent {
+    }
+
     record LifeLost(Pos at, int livesLeft, Cause cause) implements GameEvent {
     }
 
