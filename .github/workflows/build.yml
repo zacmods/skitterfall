@@ -39,10 +39,11 @@ jobs:
           # Starting a server requires accepting the Minecraft EULA (https://aka.ms/MinecraftEULA).
           mkdir -p skitterfall-fabric/run
           echo "eula=true" > skitterfall-fabric/run/eula.txt
-          printf 'online-mode=false\nspawn-protection=0\n' > skitterfall-fabric/run/server.properties
+          # The test has no players, and by default a server stops ticking after 60 seconds without any.
+          printf 'online-mode=false\nspawn-protection=0\npause-when-empty-seconds=0\n' > skitterfall-fabric/run/server.properties
           # Phase 1 plays and leaves a game running; phase 2 restarts the same world and checks it came back.
-          SKITTERFALL_SMOKE_TEST=1 timeout 900 ./gradlew :skitterfall-fabric:runServer --args="--nogui" 2>&1 | tee server-log.txt || true
-          SKITTERFALL_SMOKE_TEST=2 timeout 900 ./gradlew :skitterfall-fabric:runServer --args="--nogui" 2>&1 | tee server-log-2.txt || true
+          SKITTERFALL_SMOKE_TEST=1 timeout 400 ./gradlew :skitterfall-fabric:runServer --args="--nogui" 2>&1 | tee server-log.txt || true
+          SKITTERFALL_SMOKE_TEST=2 timeout 400 ./gradlew :skitterfall-fabric:runServer --args="--nogui" 2>&1 | tee server-log-2.txt || true
           cat server-log-2.txt >> server-log.txt
           grep -E "Skitterfall smoke test|Mixin|ERROR|Exception" server-log.txt | head -80 > smoke-summary.txt || true
           grep -q "\[Skitterfall smoke test\] PASS phase 1" server-log.txt
