@@ -46,6 +46,8 @@ public final class GameRules {
     public static final int FALLING_START_ABOVE = 8;
     /** Ticks a falling block takes to drop one square. */
     public static final int FALLING_STEP_TICKS = 2;
+    /** Wait before the game's first falling block, from when wave {@link #FALLING_FROM_WAVE} starts moving. */
+    public static final int FALLING_FIRST_WAIT = 80;
     /** Longest and shortest wait between falling blocks, before the random part. Each wave is a step shorter. */
     public static final int FALLING_LONGEST_WAIT = 220;
     public static final int FALLING_SHORTEST_WAIT = 100;

@@ -45,8 +45,8 @@ public final class SkitterGame {
     /** Ticks the creature still hangs in the sky before it moves. */
     private int delay;
     private int stepTimer;
-    /** Ticks until the next block falls, and until the ones in the air drop another square. */
-    private int fallTimer;
+    /** Ticks until the next block falls (carried over from wave to wave), and until the ones in the air drop another square. */
+    private int fallTimer = GameRules.FALLING_FIRST_WAIT;
     private int fallStepTimer;
     private boolean fallenBefore;
     private boolean started;
@@ -311,6 +311,7 @@ public final class SkitterGame {
         // The same wave again, whole.
         startWave(wave);
         delay = GameRules.LIFE_LOST_DELAY;
+        fallTimer = nextFallWait();
     }
 
     private void gameOver(GameEvent.Reason reason) {
@@ -334,7 +335,6 @@ public final class SkitterGame {
         creatures.add(new Creature(segments, random.nextInt(2) == 0 ? -1 : 1));
         delay = GameRules.WAVE_DELAY;
         stepTimer = 0;
-        fallTimer = nextFallWait();
     }
 
     /** Puts obstacles on random empty squares, away from the bottom rows. */

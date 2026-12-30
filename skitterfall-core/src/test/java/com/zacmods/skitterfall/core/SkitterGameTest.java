@@ -249,19 +249,36 @@ class SkitterGameTest {
             game.tick();
             assertTrue(game.falling().isEmpty());
         }
-        SkitterGame second = scene(empty(), "1,1:12:2", 13);
-        second.press(Input.FIRE);
-        tick(second, 2);
-        second.release(Input.FIRE);
+        SkitterGame second = clearWaveOne(GameRules.FALLING_FIRST_WAIT);
         assertEquals(2, second.wave());
         second.drainEvents();
-        int longest = GameRules.WAVE_DELAY + GameRules.fallingWait(2) + GameRules.FALLING_RANDOM_WAIT;
+        int longest = GameRules.WAVE_DELAY + GameRules.FALLING_FIRST_WAIT;
         for (int i = 0; i <= longest && second.falling().isEmpty(); i++) {
             second.tick();
         }
         assertEquals(1, second.falling().size());
         assertEquals(GameRules.HEIGHT + GameRules.FALLING_START_ABOVE, second.falling().get(0).pos().y());
         assertTrue(of(second.drainEvents(), GameEvent.BlockFalling.class).get(0).first());
+    }
+
+    /** Clears wave 1 with this long left until the next falling block. */
+    private static SkitterGame clearWaveOne(int fallTimer) {
+        SkitterGame game = SkitterGame.load("v=1;difficulty=NORMAL;random=1;nextId=100;ship=13;score=0;wave=1;lives=3"
+                + ";delay=0;step=0;field=" + empty().save() + ";creatures=1,1:12:2;fallTimer=" + fallTimer);
+        game.setPaused(false);
+        game.press(Input.FIRE);
+        tick(game, 2);
+        game.release(Input.FIRE);
+        return game;
+    }
+
+    @Test
+    void theWaitForAFallingBlockCarriesOverToTheNextWave() {
+        // Otherwise someone who clears waves quickly would never see one.
+        SkitterGame game = clearWaveOne(5);
+        assertEquals(2, game.wave());
+        tick(game, GameRules.WAVE_DELAY + 5);
+        assertEquals(1, game.falling().size());
     }
 
     @Test
