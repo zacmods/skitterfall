@@ -2,7 +2,7 @@
 
 A Fabric, NeoForge and Forge mod that builds a giant arcade shooter in the Minecraft world. A long creature hangs in the sky, drops onto a wall-sized board, and crawls down it row by row. You stand well back and shoot it before it lands.
 
-This branch is for Minecraft Java Edition 26.4. For the other versions, see [Minecraft versions](#minecraft-versions).
+This branch is for Minecraft Java Edition 26.3. For the other versions, see [Minecraft versions](#minecraft-versions).
 
 ## Building
 
@@ -18,9 +18,9 @@ You need JDK 25.
 
 | Loader | Jar | Also needs |
 | --- | --- | --- |
-| Fabric | `skycrawler-fabric/build/libs/skycrawler-1.0.0+26.4.jar` | Fabric API |
-| NeoForge | `skycrawler-neoforge/build/libs/skycrawler-neoforge-1.0.0+26.4.jar` | |
-| Forge | `skycrawler-forge/build/libs/skycrawler-forge-1.0.0+26.4.jar` | |
+| Fabric | `skycrawler-fabric/build/libs/skycrawler-1.0.0+26.3.jar` | Fabric API |
+| NeoForge | `skycrawler-neoforge/build/libs/skycrawler-neoforge-1.0.0+26.3.jar` | |
+| Forge | `skycrawler-forge/build/libs/skycrawler-forge-1.0.0+26.3.jar` | |
 
 Every push to `main` or a `26.*` branch builds all three on GitHub, runs the unit tests, and plays a real game on a dedicated server for each loader, twice (the second time after a restart). Results go to the `builds` branch, or `builds-<branch>` for the others.
 

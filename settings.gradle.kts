@@ -23,7 +23,7 @@ rootProject.name = "skycrawler"
 
 // The game logic on its own (plain Java, unit-tested).
 include("skycrawler-core")
-// The Fabric mod for Minecraft Java Edition 26.4.
+// The Fabric mod for Minecraft Java Edition 26.3.
 include("skycrawler-fabric")
 // The NeoForge mod: the same code as skycrawler-fabric, with NeoForge's entrypoints.
 include("skycrawler-neoforge")

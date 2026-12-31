@@ -18,9 +18,9 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.RegisterHudLayersEvent;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
-import net.neoforged.neoforge.client.gui.VanillaHudLayers;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -64,9 +64,9 @@ public final class SkycrawlerNeoForgeClient {
 			CATEGORIES.forEach(event::registerCategory);
 			KEYS.forEach(event::register);
 		});
-		modBus.addListener((RegisterHudLayersEvent event) -> {
-			event.registerBelow(VanillaHudLayers.CHAT, Skycrawler.id("remote_hint"), RemoteKeys::extractHint);
-			event.registerBelow(VanillaHudLayers.CHAT, Skycrawler.id("big_messages"), BigMessages::extract);
+		modBus.addListener((RegisterGuiLayersEvent event) -> {
+			event.registerBelow(VanillaGuiLayers.CHAT, Skycrawler.id("remote_hint"), RemoteKeys::extractHint);
+			event.registerBelow(VanillaGuiLayers.CHAT, Skycrawler.id("big_messages"), BigMessages::extract);
 		});
 		modBus.addListener((RegisterClientPayloadHandlersEvent event) -> {
 			event.register(BigMessagePayload.TYPE, (payload, context) -> BigMessages.show(payload));
