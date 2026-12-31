@@ -1,0 +1,14 @@
+[04:12:05] [main/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[04:12:09] [modloading-worker-0/INFO] [skycrawler/]: [Skycrawler smoke test] enabled, phase 1
+[04:12:19] [Server thread/INFO] [skycrawler/]: [Skycrawler smoke test] ok: board built with Light beams, waiting for a key
+[04:12:19] [Server thread/INFO] [skycrawler/]: [Skycrawler smoke test] ok: Glass frame: glass on all three sides
+[04:12:20] [Server thread/INFO] [skycrawler/]: [Skycrawler smoke test] ok: orphan cells remove themselves; the board's own blocks stay
+[04:12:24] [Server thread/INFO] [skycrawler/]: [Skycrawler smoke test] ok: countdown done: creature, ship, obstacles and score text are showing
+[04:12:42] [Server thread/INFO] [skycrawler/]: [Skycrawler smoke test] ok: cleared wave 1, a block fell and the bonus target flew by wave 2; score 1122, and the world matched the game every tick
+[04:12:46] [Server thread/INFO] [skycrawler/]: [Skycrawler smoke test] ok: stop crumbled the obstacles, removed everything moving and recorded the score
+[04:12:46] [Server thread/INFO] [skycrawler/]: [Skycrawler smoke test] ok: breaking the base removed frame, cells and displays
+[04:12:53] [Server thread/INFO] [skycrawler/]: [Skycrawler smoke test] PASS phase 1
+[04:12:58] [main/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[04:13:03] [modloading-worker-1/INFO] [skycrawler/]: [Skycrawler smoke test] enabled, phase 2
+[04:13:15] [Server thread/INFO] [skycrawler/]: [Skycrawler smoke test] ok: after a restart the game is back, and a key and a countdown carry it on
+[04:13:15] [Server thread/INFO] [skycrawler/]: [Skycrawler smoke test] PASS phase 2

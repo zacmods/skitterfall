@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.zacmods.skycrawler.core.SkycrawlerGameTest" tests="27" skipped="0" failures="0" errors="0" timestamp="2026-12-31T04:10:04.916Z" hostname="runnervmee2he" time="0.774">
+  <properties/>
+  <testcase name="startsWithTheCreatureHangingInTheSky()" classname="com.zacmods.skycrawler.core.SkycrawlerGameTest" time="0.008"/>
+  <testcase name="reachingTheBottomCostsALifeAndTheWaveStartsAgain()" classname="com.zacmods.skycrawler.core.SkycrawlerGameTest" time="0.008"/>
+  <testcase name="theCreatureCannotBeHitInTheSky()" classname="com.zacmods.skycrawler.core.SkycrawlerGameTest" time="0.005"/>
+  <testcase name="aGameSavedWithABlockInTheAirCarriesOnExactly()" classname="com.zacmods.skycrawler.core.SkycrawlerGameTest" time="0.01"/>
+  <testcase name="theHeadIsWorthMoreAndTheNextSegmentTakesOver()" classname="com.zacmods.skycrawler.core.SkycrawlerGameTest" time="0.002"/>
+  <testcase name="theShipFollowsTheAimWithoutJumping()" classname="com.zacmods.skycrawler.core.SkycrawlerGameTest" time="0.0"/>
+  <testcase name="clearingEverySegmentStartsALongerWave()" classname="com.zacmods.skycrawler.core.SkycrawlerGameTest" time="0.002"/>
+  <testcase name="arrowKeysTapAndHold()" classname="com.zacmods.skycrawler.core.SkycrawlerGameTest" time="0.001"/>
+  <testcase name="shotsNeverPassThroughAFallingBlock()" classname="com.zacmods.skycrawler.core.SkycrawlerGameTest" time="0.012"/>
+  <testcase name="crushesAnObstacleItComesDownOn()" classname="com.zacmods.skycrawler.core.SkycrawlerGameTest" time="0.003"/>
+  <testcase name="aSavedGameCarriesOnExactly()" classname="com.zacmods.skycrawler.core.SkycrawlerGameTest" time="0.005"/>
+  <testcase name="theBonusTargetCrossesTheWholeBoardAndLeaves()" classname="com.zacmods.skycrawler.core.SkycrawlerGameTest" time="0.001"/>
+  <testcase name="hittingTheMiddleCutsItInTwoAndLeavesAnObstacle()" classname="com.zacmods.skycrawler.core.SkycrawlerGameTest" time="0.005"/>
+  <testcase name="theWaitForAFallingBlockCarriesOverToTheNextWave()" classname="com.zacmods.skycrawler.core.SkycrawlerGameTest" time="0.004"/>
+  <testcase name="aGameSavedByTheFirstVersionStillLoads()" classname="com.zacmods.skycrawler.core.SkycrawlerGameTest" time="0.003"/>
+  <testcase name="randomPlayNeverBreaksTheRules()" classname="com.zacmods.skycrawler.core.SkycrawlerGameTest" time="0.678"/>
+  <testcase name="leftAloneTheGameEndsAfterThreeLives()" classname="com.zacmods.skycrawler.core.SkycrawlerGameTest" time="0.003"/>
+  <testcase name="pausingFreezesEverything()" classname="com.zacmods.skycrawler.core.SkycrawlerGameTest" time="0.001"/>
+  <testcase name="aGameSavedWithTheBonusTargetFlyingCarriesOnExactly()" classname="com.zacmods.skycrawler.core.SkycrawlerGameTest" time="0.001"/>
+  <testcase name="obstaclesTakeSeveralHits()" classname="com.zacmods.skycrawler.core.SkycrawlerGameTest" time="0.001"/>
+  <testcase name="nothingFallsInWaveOneThenBlocksDropFromAboveTheBoard()" classname="com.zacmods.skycrawler.core.SkycrawlerGameTest" time="0.001"/>
+  <testcase name="aFallingBlockCanBeShot()" classname="com.zacmods.skycrawler.core.SkycrawlerGameTest" time="0.001"/>
+  <testcase name="theBonusTargetCanBeHitAnywhereAcrossIt()" classname="com.zacmods.skycrawler.core.SkycrawlerGameTest" time="0.0"/>
+  <testcase name="turnsAndComesDownAtWallsAndObstacles()" classname="com.zacmods.skycrawler.core.SkycrawlerGameTest" time="0.001"/>
+  <testcase name="aFallingBlockOnTheShipCostsALifeAndBesideItDoesNot()" classname="com.zacmods.skycrawler.core.SkycrawlerGameTest" time="0.0"/>
+  <testcase name="fallingBlocksLeaveObstaclesOnlyInTheirColumnAndNeverLow()" classname="com.zacmods.skycrawler.core.SkycrawlerGameTest" time="0.003"/>
+  <testcase name="shotsAreLimited()" classname="com.zacmods.skycrawler.core.SkycrawlerGameTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
