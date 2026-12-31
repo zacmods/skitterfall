@@ -77,6 +77,6 @@ final class SkycrawlerForgeClient {
 
 	/** The server asks to open a Game Base's setup menu (on the game thread). */
 	static void openSetup(OpenSetupPayload payload) {
-		Minecraft.getInstance().gui.setScreen(new SetupScreen(payload.pos(), payload.settings()));
+		Minecraft.getInstance().setScreen(new SetupScreen(payload.pos(), payload.settings()));
 	}
 }

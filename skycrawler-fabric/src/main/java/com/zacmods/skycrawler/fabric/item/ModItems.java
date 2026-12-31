@@ -6,7 +6,7 @@ import java.util.function.Function;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.references.BlockItemId;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -34,9 +34,10 @@ public final class ModItems {
 	public static void initialize() {
 	}
 
-	private static Item registerBlockItem(BlockItemId id, Block block) {
-		BlockItem item = new BlockItem(block, new Item.Properties().useBlockDescriptionPrefix().setId(id.item()));
-		return Registry.register(BuiltInRegistries.ITEM, id.item(), item);
+	private static Item registerBlockItem(Identifier id, Block block) {
+		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, id);
+		BlockItem item = new BlockItem(block, new Item.Properties().useBlockDescriptionPrefix().setId(key));
+		return Registry.register(BuiltInRegistries.ITEM, key, item);
 	}
 
 	private static Item register(String name, Function<Item.Properties, Item> factory, Item.Properties properties) {

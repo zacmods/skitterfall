@@ -28,7 +28,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Brightness;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import org.joml.Quaternionf;
@@ -160,8 +160,8 @@ public final class BoardVisuals {
 				}
 			}
 			case BEAMS -> {
-				BlockState sheath = Blocks.STAINED_GLASS.lightBlue().defaultBlockState();
-				BlockState core = Blocks.CONCRETE.white().defaultBlockState();
+				BlockState sheath = Blocks.LIGHT_BLUE_STAINED_GLASS.defaultBlockState();
+				BlockState core = Blocks.WHITE_CONCRETE.defaultBlockState();
 				float height = geometry.height();
 				float pad = (1 - BEAM) / 2;
 				float corePad = (1 - BEAM_CORE) / 2;
@@ -495,8 +495,8 @@ public final class BoardVisuals {
 			owned.add(scoreText);
 		}
 		List<Entity> strays = new ArrayList<>();
-		level.getEntities(EntityTypes.BLOCK_DISPLAY, e -> e.entityTags().contains(boardTag) && !owned.contains(e), strays);
-		level.getEntities(EntityTypes.TEXT_DISPLAY, e -> e.entityTags().contains(boardTag) && !owned.contains(e), strays);
+		level.getEntities(EntityType.BLOCK_DISPLAY, e -> e.entityTags().contains(boardTag) && !owned.contains(e), strays);
+		level.getEntities(EntityType.TEXT_DISPLAY, e -> e.entityTags().contains(boardTag) && !owned.contains(e), strays);
 		for (Entity e : strays) {
 			e.discard();
 		}
@@ -536,7 +536,7 @@ public final class BoardVisuals {
 	 */
 	private Display.BlockDisplay spawn(ServerLevel level, BlockState look, BlockPos at, Vector3f offset,
 			Vector3f scale, String kindTag, boolean fullBright, int glide) {
-		Display.BlockDisplay d = new Display.BlockDisplay(EntityTypes.BLOCK_DISPLAY, level);
+		Display.BlockDisplay d = new Display.BlockDisplay(EntityType.BLOCK_DISPLAY, level);
 		((BlockDisplayAccessor) d).skycrawler$setBlockState(look);
 		DisplayAccessor display = (DisplayAccessor) d;
 		display.skycrawler$setTransformation(new Transformation(offset, new Quaternionf(), scale, new Quaternionf()));
@@ -559,7 +559,7 @@ public final class BoardVisuals {
 	private void updateText(ServerLevel level, BoardGeometry geometry, String text) {
 		if (scoreText == null || scoreText.isRemoved()) {
 			BlockPos p = geometry.cell(geometry.width() + TEXT_GAP, geometry.height() / 2 - 4);
-			Display.TextDisplay d = new Display.TextDisplay(EntityTypes.TEXT_DISPLAY, level);
+			Display.TextDisplay d = new Display.TextDisplay(EntityType.TEXT_DISPLAY, level);
 			DisplayAccessor display = (DisplayAccessor) d;
 			display.skycrawler$setBillboardConstraints(Display.BillboardConstraints.CENTER);
 			display.skycrawler$setViewRange(VIEW_RANGE);

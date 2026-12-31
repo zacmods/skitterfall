@@ -5,7 +5,6 @@ import java.util.function.Function;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.references.BlockItemId;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.Block;
@@ -14,14 +13,14 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 
 /** Skycrawler's blocks. */
 public final class ModBlocks {
-	public static final BlockItemId GAME_BASE_ID = blockItemId("game_base");
+	public static final Identifier GAME_BASE_ID = Skycrawler.id("game_base");
 
 	/**
 	 * As tough as stone and needs a pickaxe, like stone. Drops itself (see its loot table). Its item is
 	 * registered by {@code ModItems}, with the other items: Forge only takes items while it registers items.
 	 */
 	public static final Block GAME_BASE = registerBlockOnly(
-			GAME_BASE_ID.block(),
+			ResourceKey.create(Registries.BLOCK, GAME_BASE_ID),
 			GameBaseBlock::new,
 			BlockBehaviour.Properties.ofFullCopy(Blocks.STONE)
 	);
@@ -51,11 +50,6 @@ public final class ModBlocks {
 	 * The loader also puts the Game Base in the Tools &amp; Utilities tab.
 	 */
 	public static void initialize() {
-	}
-
-	private static BlockItemId blockItemId(String name) {
-		Identifier id = Skycrawler.id(name);
-		return BlockItemId.create(id, id);
 	}
 
 	private static Block registerBlockOnly(String name, Function<BlockBehaviour.Properties, Block> factory,

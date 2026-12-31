@@ -20,7 +20,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
@@ -316,11 +316,11 @@ public final class SmokeTest {
 
 	/** Block displays carrying a tag. */
 	private static int count(ServerLevel level, String tag) {
-		return level.getEntities(EntityTypes.BLOCK_DISPLAY, e -> e.entityTags().contains(tag)).size();
+		return level.getEntities(EntityType.BLOCK_DISPLAY, e -> e.entityTags().contains(tag)).size();
 	}
 
 	private static int countText(ServerLevel level) {
-		return level.getEntities(EntityTypes.TEXT_DISPLAY, e -> e.entityTags().contains(BoardVisuals.TAG)).size();
+		return level.getEntities(EntityType.TEXT_DISPLAY, e -> e.entityTags().contains(BoardVisuals.TAG)).size();
 	}
 
 	private static void pass(String what) {

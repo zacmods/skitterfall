@@ -47,6 +47,6 @@ public class SkycrawlerFabricClient implements ClientModInitializer {
 
 		ClientPlayNetworking.registerGlobalReceiver(BigMessagePayload.TYPE, (payload, context) -> BigMessages.show(payload));
 		ClientPlayNetworking.registerGlobalReceiver(OpenSetupPayload.TYPE,
-				(payload, context) -> context.client().gui.setScreen(new SetupScreen(payload.pos(), payload.settings())));
+				(payload, context) -> context.client().setScreen(new SetupScreen(payload.pos(), payload.settings())));
 	}
 }
