@@ -1,0 +1,24 @@
+[04:22:30] [main/INFO] [ne.mi.fm.lo.mo.JarInJarDependencyLocator/JAR-JAR]: JarJar Candidated for com.github.LlamaLad7:MixinExtras
+[04:22:30] [main/INFO] [ne.mi.fm.lo.mo.JarInJarDependencyLocator/JAR-JAR]: 	*mixinextras-forge-0.5.4.jar!/META-INF/jars/MixinExtras-0.5.4.jar
+[04:22:34] [main/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.4).
+[04:22:37] [modloading-worker-0/INFO] [skycrawler/]: [Skycrawler smoke test] enabled, phase 1
+2026-12-31T04:22:40.849643255Z Server thread ERROR An exception occurred processing Appender DebugFile
+org.apache.logging.log4j.core.appender.AppenderLoggingException: java.lang.NoClassDefFoundError: Could not initialize class io.netty.channel.kqueue.Native
+Caused by: java.lang.ExceptionInInitializerError: Exception java.lang.IllegalStateException: Only supported on OSX/BSD [in thread "Server thread"]
+[04:22:50] [Server thread/INFO] [skycrawler/]: [Skycrawler smoke test] ok: board built with Light beams, waiting for a key
+[04:22:51] [Server thread/INFO] [skycrawler/]: [Skycrawler smoke test] ok: Glass frame: glass on all three sides
+[04:22:51] [Server thread/INFO] [skycrawler/]: [Skycrawler smoke test] ok: orphan cells remove themselves; the board's own blocks stay
+[04:22:55] [Server thread/INFO] [skycrawler/]: [Skycrawler smoke test] ok: countdown done: creature, ship, obstacles and score text are showing
+[04:23:21] [Server thread/INFO] [skycrawler/]: [Skycrawler smoke test] ok: cleared wave 1, a block fell and the bonus target flew by wave 3; score 1041, and the world matched the game every tick
+[04:23:25] [Server thread/INFO] [skycrawler/]: [Skycrawler smoke test] ok: stop crumbled the obstacles, removed everything moving and recorded the score
+[04:23:25] [Server thread/INFO] [skycrawler/]: [Skycrawler smoke test] ok: breaking the base removed frame, cells and displays
+[04:23:32] [Server thread/INFO] [skycrawler/]: [Skycrawler smoke test] PASS phase 1
+[04:23:40] [main/INFO] [ne.mi.fm.lo.mo.JarInJarDependencyLocator/JAR-JAR]: JarJar Candidated for com.github.LlamaLad7:MixinExtras
+[04:23:40] [main/INFO] [ne.mi.fm.lo.mo.JarInJarDependencyLocator/JAR-JAR]: 	*mixinextras-forge-0.5.4.jar!/META-INF/jars/MixinExtras-0.5.4.jar
+[04:23:44] [main/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.4).
+[04:23:46] [modloading-worker-0/INFO] [skycrawler/]: [Skycrawler smoke test] enabled, phase 2
+2026-12-31T04:23:50.779928784Z Server thread ERROR An exception occurred processing Appender DebugFile
+org.apache.logging.log4j.core.appender.AppenderLoggingException: java.lang.NoClassDefFoundError: Could not initialize class io.netty.channel.kqueue.Native
+Caused by: java.lang.ExceptionInInitializerError: Exception java.lang.IllegalStateException: Only supported on OSX/BSD [in thread "Server thread"]
+[04:24:01] [Server thread/INFO] [skycrawler/]: [Skycrawler smoke test] ok: after a restart the game is back, and a key and a countdown carry it on
+[04:24:01] [Server thread/INFO] [skycrawler/]: [Skycrawler smoke test] PASS phase 2

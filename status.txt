@@ -1,0 +1,6 @@
+commit=13e61b1c553b2d6c1b02b232e4e4cb1bfebd4b14
+outcome=success
+smoke=success
+smoke_neoforge=success
+smoke_forge=success
+run=https://github.com/zacmods/skitterfall/actions/runs/52899690937
