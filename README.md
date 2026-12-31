@@ -2,7 +2,7 @@
 
 A Fabric mod that builds a giant arcade shooter in the Minecraft world. A long creature hangs in the sky, drops onto a wall-sized board, and crawls down it row by row. You stand well back and shoot it before it lands.
 
-This is an early version (0.5.1).
+This is an early version (0.5.2).
 
 Target: Minecraft Java Edition 26.4, Fabric Loader 0.20.1, Fabric API 0.169.2+26.4, JDK 25. The build setup is the same as Blockfall's.
 
@@ -14,7 +14,7 @@ Target: Minecraft Java Edition 26.4, Fabric Loader 0.20.1, Fabric API 0.169.2+26
 ./gradlew build                           # build the mod jar
 ```
 
-The jar ends up in `skycrawler-fabric/build/libs/skycrawler-0.5.1+26.4.jar`. To play outside the dev environment, put it in your `mods` folder along with Fabric API for 26.4.
+The jar ends up in `skycrawler-fabric/build/libs/skycrawler-0.5.2+26.4.jar`. To play outside the dev environment, put it in your `mods` folder along with Fabric API for 26.4.
 
 Every push to `main` on GitHub builds the jar, runs the unit tests, and plays a real game on a dedicated server, twice (the second time after a restart). Results go to the `builds` branch.
 
