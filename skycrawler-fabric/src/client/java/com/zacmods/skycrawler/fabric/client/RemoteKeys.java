@@ -36,7 +36,7 @@ import net.minecraft.world.phys.HitResult;
 public final class RemoteKeys {
 	private static final KeyMapping.Category CATEGORY = ClientPlatform.keyCategory(Skycrawler.id("controls"));
 
-	// Every key uses InputConstants: since 26.3 the game reads input through SDL, so raw key numbers aren't safe.
+	// Every key uses InputConstants rather than raw key numbers; new KeyMapping(name, key, category) is a keyboard key.
 	private static final KeyMapping LEFT = key("left", InputConstants.KEY_LEFT);
 	private static final KeyMapping RIGHT = key("right", InputConstants.KEY_RIGHT);
 	/** A second fire key, so arrow-key steering can be played with one hand. Left click always works. */
@@ -53,7 +53,7 @@ public final class RemoteKeys {
 
 	private static KeyMapping key(String name, int keyCode) {
 		return ClientPlatform.registerKey(new KeyMapping(
-				"key.skycrawler." + name, InputConstants.Type.KEYBOARD, keyCode, CATEGORY));
+				"key.skycrawler." + name, keyCode, CATEGORY));
 	}
 
 	/** Touching this class creates the keys above and registers them through {@link ClientPlatform}. */
