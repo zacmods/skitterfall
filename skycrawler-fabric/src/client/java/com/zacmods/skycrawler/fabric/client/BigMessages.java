@@ -1,6 +1,7 @@
 package com.zacmods.skycrawler.fabric.client;
 
 import com.zacmods.skycrawler.fabric.network.BigMessagePayload;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -40,7 +41,7 @@ public final class BigMessages {
 		}
 	}
 
-	public static void extract(GuiGraphicsExtractor graphics) {
+	public static void extract(GuiGraphicsExtractor graphics, DeltaTracker delta) {
 		long now = Util.getMillis();
 		countdown = draw(graphics, countdown, now);
 		popup = draw(graphics, popup, now);

@@ -71,8 +71,8 @@ public class SetupScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics) {
-		super.extractRenderState(graphics);
+	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+		super.extractRenderState(graphics, mouseX, mouseY, delta);
 		graphics.centeredText(font, title, width / 2, top - 20, 0xFFFFFFFF);
 		graphics.centeredText(font, Component.literal("After Start, stand about 25 blocks back and left-click."),
 				width / 2, top + 4 * ROW + 6, 0xFFA0A0A0);

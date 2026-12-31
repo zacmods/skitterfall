@@ -9,6 +9,7 @@ import com.zacmods.skycrawler.fabric.network.RemoteActionPayload;
 import com.zacmods.skycrawler.fabric.network.RemoteInputPayload;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -63,7 +64,7 @@ public final class RemoteKeys {
 	 * A small, always-there reminder in the bottom-right corner while a Remote is in hand: how to pause
 	 * and stop, using whatever keys the player has bound. An unlinked Remote says how to link it.
 	 */
-	public static void extractHint(GuiGraphicsExtractor graphics) {
+	public static void extractHint(GuiGraphicsExtractor graphics, DeltaTracker delta) {
 		Minecraft mc = Minecraft.getInstance();
 		LocalPlayer player = mc.player;
 		if (player == null || !player.getMainHandItem().is(ModItems.REMOTE)) {

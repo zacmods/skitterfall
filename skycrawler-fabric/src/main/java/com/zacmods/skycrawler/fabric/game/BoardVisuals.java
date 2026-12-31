@@ -200,12 +200,12 @@ public final class BoardVisuals {
 			case GameEvent.ObstacleHit hit -> {
 				BlockPos at = geometry.cell(hit.at().x(), hit.at().y());
 				burst(level, at, theme.obstacle(hit.hitsLeft() + 1).vanillaLook(), 8);
-				play(level, at, SoundEvents.STONE.breakSound().orElseThrow().value(), hit.hitsLeft() == 0 ? LOUD : 2.0f, 1.2f);
+				play(level, at, SoundEvents.STONE_BREAK, hit.hitsLeft() == 0 ? LOUD : 2.0f, 1.2f);
 			}
 			case GameEvent.ObstacleCrushed crushed -> {
 				BlockPos at = geometry.cell(crushed.at().x(), crushed.at().y());
 				burst(level, at, theme.obstacle(3).vanillaLook(), 8);
-				play(level, at, SoundEvents.DEEPSLATE.breakSound().orElseThrow().value(), 2.0f, 0.8f);
+				play(level, at, SoundEvents.DEEPSLATE_BREAK, 2.0f, 0.8f);
 			}
 			case GameEvent.BlockFalling block -> play(level, geometry.cell(block.at().x(), geometry.height() - 1),
 					SoundEvents.NOTE_BLOCK_PLING, LOUD, 0.5f);
@@ -214,12 +214,12 @@ public final class BoardVisuals {
 				burst(level, at, theme.obstacle(3).vanillaLook(), 16);
 				flash(level, at, 2.0f);
 				play(level, at, SoundEvents.AMETHYST_BLOCK_CHIME, LOUD, 0.9f);
-				play(level, at, SoundEvents.STONE.breakSound().orElseThrow().value(), LOUD, 0.8f);
+				play(level, at, SoundEvents.STONE_BREAK, LOUD, 0.8f);
 			}
 			case GameEvent.FallingMissed missed -> {
 				BlockPos at = geometry.cell(missed.at().x(), missed.at().y());
 				burst(level, at, theme.obstacle(3).vanillaLook(), 16);
-				play(level, at, SoundEvents.DEEPSLATE.breakSound().orElseThrow().value(), LOUD, 0.6f);
+				play(level, at, SoundEvents.DEEPSLATE_BREAK, LOUD, 0.6f);
 			}
 			case GameEvent.BonusAppeared appeared -> play(level,
 					geometry.cell(geometry.width() / 2, geometry.height() - 1), SoundEvents.PLAYER_LEVELUP, LOUD, 1.8f);
@@ -508,7 +508,7 @@ public final class BoardVisuals {
 	}
 
 	public void crumbleSound(ServerLevel level, BlockPos pos) {
-		play(level, pos, SoundEvents.DEEPSLATE.breakSound().orElseThrow().value(), 2.0f, 1.0f);
+		play(level, pos, SoundEvents.DEEPSLATE_BREAK, 2.0f, 1.0f);
 	}
 
 	/** A note for each countdown number, and a higher one for "go". */
@@ -592,7 +592,7 @@ public final class BoardVisuals {
 		level.playSound(null, pos, sound, SoundSource.BLOCKS, volume, pitch);
 	}
 
-	/** Some vanilla sounds come wrapped in a holder: the note block ones, and since 26.4 many more. */
+	/** Some vanilla sounds come wrapped in a holder, such as the note block ones. */
 	private static void play(ServerLevel level, BlockPos pos, Holder<SoundEvent> sound, float volume, float pitch) {
 		play(level, pos, sound.value(), volume, pitch);
 	}

@@ -63,9 +63,9 @@ final class SkycrawlerForgeClient {
 		});
 		AddGuiOverlayLayersEvent.BUS.addListener(event -> event.getLayeredDraw()
 				.addBelow(ForgeLayeredDraw.POST_SLEEP_STACK, Skycrawler.id("remote_hint"), ForgeLayeredDraw.CHAT_OVERLAY,
-						(graphics, delta) -> RemoteKeys.extractHint(graphics))
+						RemoteKeys::extractHint)
 				.addBelow(ForgeLayeredDraw.POST_SLEEP_STACK, Skycrawler.id("big_messages"), ForgeLayeredDraw.CHAT_OVERLAY,
-						(graphics, delta) -> BigMessages.extract(graphics)));
+						BigMessages::extract));
 		// Start of the tick: before vanilla reads attack and use, so the Remote gets the clicks first.
 		TickEvent.ClientTickEvent.Pre.BUS.addListener(event -> RemoteKeys.onTick(Minecraft.getInstance()));
 	}

@@ -15,8 +15,6 @@ import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.PermissionCheck;
-import net.minecraft.server.permissions.Permissions;
 
 /**
  * Operator controls. Each command acts on the Game Base nearest the player, within 64 blocks. The
@@ -36,7 +34,7 @@ public final class SkycrawlerCommands {
 	/** The whole {@code /skycrawler} command; each loader registers it with the server's commands. */
 	public static LiteralArgumentBuilder<CommandSourceStack> command() {
 		return Commands.literal("skycrawler")
-				.requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
+				.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 				.then(Commands.literal("start")
 						.executes(c -> start(c, null))
 						.then(Commands.literal("easy").executes(c -> start(c, Difficulty.EASY)))
