@@ -3,15 +3,11 @@ package com.zacmods.skycrawler.fabric.client;
 import com.zacmods.skycrawler.core.Input;
 import com.zacmods.skycrawler.fabric.Skycrawler;
 import com.zacmods.skycrawler.fabric.block.ModBlocks;
+import com.zacmods.skycrawler.fabric.item.ModComponents;
 import com.zacmods.skycrawler.fabric.item.ModItems;
 import com.zacmods.skycrawler.fabric.network.RemoteActionPayload;
 import com.zacmods.skycrawler.fabric.network.RemoteInputPayload;
 import com.mojang.blaze3d.platform.InputConstants;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -31,9 +27,13 @@ import net.minecraft.world.phys.HitResult;
  * <p>Holding left click fires. Both mouse buttons are read here, before vanilla handles them, so they
  * never break, hit or use anything ({@code RemoteControl} blocks the rest); the one exception is right
  * click on a Game Base, which links the Remote and opens the menu.
+ *
+ * <p>The loader calls {@link #initialize} to create and register the keys, {@link #onTick} at the start
+ * of every client tick (before vanilla reads attack and use, so the Remote gets the clicks first), and
+ * draws {@link #extractHint} as a HUD layer just below the chat.
  */
 public final class RemoteKeys {
-	private static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(Skycrawler.id("controls"));
+	private static final KeyMapping.Category CATEGORY = ClientPlatform.keyCategory(Skycrawler.id("controls"));
 
 	// Every key uses InputConstants: since 26.3 the game reads input through SDL, so raw key numbers aren't safe.
 	private static final KeyMapping LEFT = key("left", InputConstants.KEY_LEFT);
@@ -51,29 +51,27 @@ public final class RemoteKeys {
 	}
 
 	private static KeyMapping key(String name, int keyCode) {
-		return KeyMappingHelper.registerKeyMapping(new KeyMapping(
+		return ClientPlatform.registerKey(new KeyMapping(
 				"key.skycrawler." + name, InputConstants.Type.KEYBOARD, keyCode, CATEGORY));
 	}
 
+	/** Touching this class creates the keys above and registers them through {@link ClientPlatform}. */
 	public static void initialize() {
-		// Start of the tick: before vanilla reads attack and use, so the Remote gets the clicks first.
-		ClientTickEvents.START_CLIENT_TICK.register(RemoteKeys::onTick);
-		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Skycrawler.id("remote_hint"), RemoteKeys::extractHint);
 	}
 
 	/**
 	 * A small, always-there reminder in the bottom-right corner while a Remote is in hand: how to pause
 	 * and stop, using whatever keys the player has bound. An unlinked Remote says how to link it.
 	 */
-	private static void extractHint(GuiGraphicsExtractor graphics) {
+	public static void extractHint(GuiGraphicsExtractor graphics) {
 		Minecraft mc = Minecraft.getInstance();
 		LocalPlayer player = mc.player;
 		if (player == null || !player.getMainHandItem().is(ModItems.REMOTE)) {
 			return;
 		}
 		String pauseKey = PAUSE.getTranslatedKeyMessage().getString();
-		String[] lines = player.getMainHandItem().get(ModItems.REMOTE_LINK) == null
-				? new String[] {"Right-click a Game Base to link this Remote"}
+		String[] lines = player.getMainHandItem().get(ModComponents.REMOTE_LINK) == null
+				? new String[] {"Right-click a Skycrawler Base to link this Remote"}
 				: new String[] {"Fire: hold left click", "Pause / continue: " + pauseKey, "Stop: Sneak + " + pauseKey + " (while paused)"};
 		Font font = mc.font;
 		int width = 0;
@@ -92,12 +90,12 @@ public final class RemoteKeys {
 		}
 	}
 
-	private static void onTick(Minecraft mc) {
+	public static void onTick(Minecraft mc) {
 		LocalPlayer player = mc.player;
 		boolean active = player != null
 				&& mc.mouseHandler.isMouseGrabbed()
 				&& player.getMainHandItem().is(ModItems.REMOTE)
-				&& ClientPlayNetworking.canSend(RemoteInputPayload.TYPE);
+				&& ClientPlatform.canSend(RemoteInputPayload.TYPE);
 
 		if (!active) {
 			releaseHeld();
@@ -114,7 +112,7 @@ public final class RemoteKeys {
 		report(Input.FIRE, fireClicked, FIRE.isDown() || mc.options.keyAttack.isDown());
 
 		if (clicked(PAUSE)) {
-			ClientPlayNetworking.send(new RemoteActionPayload(
+			ClientPlatform.send(new RemoteActionPayload(
 					player.isShiftKeyDown() ? RemoteActionPayload.STOP : RemoteActionPayload.PAUSE));
 		}
 		if (!aimingAtGameBase(mc)) {
@@ -154,7 +152,7 @@ public final class RemoteKeys {
 	private static void releaseHeld() {
 		for (Input input : Input.values()) {
 			if (sentDown[input.ordinal()]) {
-				if (ClientPlayNetworking.canSend(RemoteInputPayload.TYPE)) {
+				if (ClientPlatform.canSend(RemoteInputPayload.TYPE)) {
 					send(input, false);
 				}
 				sentDown[input.ordinal()] = false;
@@ -163,6 +161,6 @@ public final class RemoteKeys {
 	}
 
 	private static void send(Input input, boolean pressed) {
-		ClientPlayNetworking.send(new RemoteInputPayload(input.ordinal(), pressed));
+		ClientPlatform.send(new RemoteInputPayload(input.ordinal(), pressed));
 	}
 }

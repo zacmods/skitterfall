@@ -6,7 +6,6 @@ import com.zacmods.skycrawler.fabric.game.BoardSettings;
 import com.zacmods.skycrawler.fabric.game.FrameStyle;
 import com.zacmods.skycrawler.fabric.game.Steering;
 import com.zacmods.skycrawler.fabric.network.ApplySetupPayload;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
@@ -60,7 +59,7 @@ public class SetupScreen extends Screen {
 				.create(x, top + 3 * ROW, BUTTON_WIDTH, 20, Component.literal("Steer")));
 
 		addRenderableWidget(Button.builder(Component.literal("Start"), b -> {
-			ClientPlayNetworking.send(new ApplySetupPayload(pos, chosen(), true));
+			ClientPlatform.send(new ApplySetupPayload(pos, chosen(), true));
 			onClose();
 		}).bounds(x, top + 5 * ROW, BUTTON_WIDTH / 2 - 2, 20).build());
 		addRenderableWidget(Button.builder(Component.literal("Cancel"), b -> onClose())

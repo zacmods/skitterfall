@@ -15,8 +15,6 @@ import com.zacmods.skycrawler.fabric.game.BoardSettings;
 import com.zacmods.skycrawler.fabric.game.BoardVisuals;
 import com.zacmods.skycrawler.fabric.game.FrameStyle;
 import com.zacmods.skycrawler.fabric.game.Steering;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -28,8 +26,9 @@ import net.minecraft.world.level.block.Blocks;
 
 /**
  * An end-to-end check that runs only when the environment variable SKYCRAWLER_SMOKE_TEST is set (the
- * GitHub build does this with a real dedicated server). It places a base, plays until it clears a
- * wave, a block has fallen and the bonus target has flown, and checks the world at each step, then shuts the server down. Never active in normal play.
+ * GitHub build does this with a real dedicated server for each loader). It places a base, plays until it
+ * clears a wave, a block has fallen and the bonus target has flown, and checks the world at each step,
+ * then shuts the server down. Never active in normal play.
  */
 public final class SmokeTest {
 	private static final String PREFIX = "[Skycrawler smoke test] ";
@@ -54,26 +53,33 @@ public final class SmokeTest {
 	private SmokeTest() {
 	}
 
-	public static void registerIfEnabled() {
+	/**
+	 * True if the test should run. The loader then calls {@link #onServerStarted} once the server has
+	 * started, and {@link #onTick} at the end of every server tick.
+	 */
+	public static boolean enable() {
 		String env = System.getenv("SKYCRAWLER_SMOKE_TEST");
 		if (env == null) {
-			return;
+			return false;
 		}
 		phase = "2".equals(env) ? 2 : 1;
 		Skycrawler.LOGGER.info(PREFIX + "enabled, phase " + phase);
-		// Force-load the test chunks at startup, then give them time to load fully (entities included)
-		// before placing anything, as they would be with a player standing there.
-		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
-			for (int cx = -2; cx <= 2; cx++) {
-				for (int cz = -1; cz <= 1; cz++) {
-					server.overworld().setChunkForced(cx, cz, true);
-				}
-			}
-		});
-		ServerTickEvents.END_SERVER_TICK.register(SmokeTest::onTick);
+		return true;
 	}
 
-	private static void onTick(MinecraftServer server) {
+	/**
+	 * Force-loads the test chunks at startup; ticks then give them time to load fully (entities included)
+	 * before placing anything, as they would be with a player standing there.
+	 */
+	public static void onServerStarted(MinecraftServer server) {
+		for (int cx = -2; cx <= 2; cx++) {
+			for (int cz = -1; cz <= 1; cz++) {
+				server.overworld().setChunkForced(cx, cz, true);
+			}
+		}
+	}
+
+	public static void onTick(MinecraftServer server) {
 		if (finished) {
 			return;
 		}

@@ -12,10 +12,10 @@
 	"environment": "*",
 	"entrypoints": {
 		"main": [
-			"com.zacmods.skycrawler.fabric.Skycrawler"
+			"com.zacmods.skycrawler.fabric.SkycrawlerFabric"
 		],
 		"client": [
-			"com.zacmods.skycrawler.fabric.client.SkycrawlerClient"
+			"com.zacmods.skycrawler.fabric.client.SkycrawlerFabricClient"
 		]
 	},
 	"mixins": [

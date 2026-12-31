@@ -1,0 +1,28 @@
+# Forge's description of the mod. The build fills in the versions from gradle.properties.
+modLoader = "javafml"
+loaderVersion = "${loader_version_range}"
+license = "MIT"
+
+[[mods]]
+modId = "skycrawler"
+version = "${mod_version}"
+displayName = "Skycrawler"
+authors = "ZacMods"
+logoFile = "assets/skycrawler/icon.png"
+description = '''
+A giant arcade shooter you build and play in the world: something long is crawling down out of the sky.
+'''
+
+[[dependencies.skycrawler]]
+modId = "forge"
+mandatory = true
+versionRange = "${loader_version_range}"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.skycrawler]]
+modId = "minecraft"
+mandatory = true
+versionRange = "${minecraft_version_range}"
+ordering = "NONE"
+side = "BOTH"

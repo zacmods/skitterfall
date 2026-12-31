@@ -1,0 +1,30 @@
+# NeoForge's description of the mod. The build fills in the versions from gradle.properties.
+license = "MIT"
+
+[[mods]]
+modId = "skycrawler"
+version = "${mod_version}"
+displayName = "Skycrawler"
+authors = "ZacMods"
+iconFile = "assets/skycrawler/icon.png"
+description = '''
+A giant arcade shooter you build and play in the world: something long is crawling down out of the sky.
+'''
+
+# Reaches Display entity setters that are private (shared with the Fabric version).
+[[mixins]]
+config = "skycrawler.mixins.json"
+
+[[dependencies.skycrawler]]
+modId = "neoforge"
+type = "required"
+versionRange = "[${neoforge_version},)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.skycrawler]]
+modId = "minecraft"
+type = "required"
+versionRange = "${minecraft_version_range}"
+ordering = "NONE"
+side = "BOTH"

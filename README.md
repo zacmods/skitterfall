@@ -1,22 +1,41 @@
 # Skycrawler
 
-A Fabric mod that builds a giant arcade shooter in the Minecraft world. A long creature hangs in the sky, drops onto a wall-sized board, and crawls down it row by row. You stand well back and shoot it before it lands.
+A Fabric, NeoForge and Forge mod that builds a giant arcade shooter in the Minecraft world. A long creature hangs in the sky, drops onto a wall-sized board, and crawls down it row by row. You stand well back and shoot it before it lands.
 
-This is an early version (0.5.2).
-
-Target: Minecraft Java Edition 26.4, Fabric Loader 0.20.1, Fabric API 0.169.2+26.4, JDK 25. The build setup is the same as Blockfall's.
+This branch is for Minecraft Java Edition 26.4. For the other versions, see [Minecraft versions](#minecraft-versions).
 
 ## Building
 
+You need JDK 25.
+
 ```
-./gradlew test                            # the game-rule unit tests
-./gradlew :skycrawler-fabric:runClient    # start Minecraft with the mod
-./gradlew build                           # build the mod jar
+./gradlew test                             # the game-rule unit tests
+./gradlew :skycrawler-fabric:runClient     # start Minecraft with the Fabric mod
+./gradlew :skycrawler-neoforge:runClient   # ... with the NeoForge mod
+./gradlew :skycrawler-forge:runClient      # ... with the Forge mod
+./gradlew build                            # build all three jars
 ```
 
-The jar ends up in `skycrawler-fabric/build/libs/skycrawler-0.5.2+26.4.jar`. To play outside the dev environment, put it in your `mods` folder along with Fabric API for 26.4.
+| Loader | Jar | Also needs |
+| --- | --- | --- |
+| Fabric | `skycrawler-fabric/build/libs/skycrawler-1.0.0+26.4.jar` | Fabric API |
+| NeoForge | `skycrawler-neoforge/build/libs/skycrawler-neoforge-1.0.0+26.4.jar` | |
+| Forge | `skycrawler-forge/build/libs/skycrawler-forge-1.0.0+26.4.jar` | |
 
-Every push to `main` on GitHub builds the jar, runs the unit tests, and plays a real game on a dedicated server, twice (the second time after a restart). Results go to the `builds` branch.
+Every push to `main` or a `26.*` branch builds all three on GitHub, runs the unit tests, and plays a real game on a dedicated server for each loader, twice (the second time after a restart). Results go to the `builds` branch, or `builds-<branch>` for the others.
+
+## Minecraft versions
+
+Each jar works with one Minecraft version and its hotfixes. The end of its name says which.
+
+| Minecraft | Branch | NeoForge | Forge |
+| --- | --- | --- | --- |
+| 26.4 | `main` | 26.4.1.4-beta or newer (Minecraft 26.4.1) | 67.0.8 or newer |
+| 26.3 | `26.3` | 26.3.0.119 or newer | 66.1.13 or newer |
+| 26.2 | `26.2` | 26.2.0.95 or newer | 65.1.10 or newer |
+| 26.1 (26.1 to 26.1.2) | `26.1` | 26.1.2.130 or newer (Minecraft 26.1.2) | 64.1.8 or newer (Minecraft 26.1.2) |
+
+The game is the same in all of them. Make changes on `main` first, then merge `main` into `26.3`, `26.3` into `26.2`, and `26.2` into `26.1`.
 
 ## Playing
 
@@ -92,19 +111,13 @@ For operators. Each acts on the nearest base within 64 blocks.
 
 `/skycrawler start [easy|normal|hard]`, `stop`, `pause`, `resume`, `status`, `fire`
 
-## Check in the game
-
-These need a person looking at the screen:
-
-1. **Steering:** does the ship keep up with your crosshair, and does it feel good?
-2. **Aim:** do shots hit where the creature appears to be? If it seems to lag, lower `CREATURE_GLIDE`.
-3. **Distance:** from 25 blocks back, can you see the top of the board and the ship together?
-4. **Sound:** can you hear hits from there, and is the fire sound annoying?
-5. **Alongside Blockfall:** with both mods installed, do both Remotes' arrow keys still work?
-
 ## Layout
 
 | Module | What it is |
 | --- | --- |
 | `skycrawler-core` | The whole game with no Minecraft code: `SkycrawlerGame` (the game), `Creature`, `Field` (obstacles), `Aim` (look-to-steer), rules and high scores |
-| `skycrawler-fabric` | The mod: `GameBaseBlockEntity` runs the game and places the obstacle blocks, `BoardVisuals` draws everything that moves, `RemoteControl` and `RemoteKeys` handle the Remote |
+| `skycrawler-fabric` | The mod: `GameBaseBlockEntity` runs the game and places the obstacle blocks, `BoardVisuals` draws everything that moves, `RemoteControl` and `RemoteKeys` handle the Remote. All of it except the two `SkycrawlerFabric...` entrypoints is shared with NeoForge and Forge |
+| `skycrawler-neoforge` | NeoForge's two entrypoints and its mod description; compiles the shared files from `skycrawler-fabric` |
+| `skycrawler-forge` | The same for Forge |
+
+`Platform` and `ClientPlatform` are the few things the shared code asks of a loader, such as sending a packet. Each entrypoint fills them in.

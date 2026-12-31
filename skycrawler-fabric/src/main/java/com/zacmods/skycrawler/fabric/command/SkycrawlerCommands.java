@@ -6,10 +6,10 @@ import com.zacmods.skycrawler.fabric.block.entity.GameBaseBlockEntity;
 import com.zacmods.skycrawler.fabric.game.BoardSettings;
 import com.zacmods.skycrawler.fabric.game.LoadedBases;
 import com.mojang.brigadier.Command;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.Optional;
-import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
@@ -33,35 +33,35 @@ public final class SkycrawlerCommands {
 	private SkycrawlerCommands() {
 	}
 
-	public static void register() {
-		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> dispatcher.register(
-				Commands.literal("skycrawler")
-						.requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
-						.then(Commands.literal("start")
-								.executes(c -> start(c, null))
-								.then(Commands.literal("easy").executes(c -> start(c, Difficulty.EASY)))
-								.then(Commands.literal("normal").executes(c -> start(c, Difficulty.NORMAL)))
-								.then(Commands.literal("hard").executes(c -> start(c, Difficulty.HARD))))
-						.then(Commands.literal("stop").executes(c -> withBase(c, base -> {
-							base.stop();
-							return "Game stopped.";
-						})))
-						.then(Commands.literal("pause").executes(c -> withBase(c, base -> {
-							base.setPaused(true);
-							return "Paused.";
-						})))
-						.then(Commands.literal("resume").executes(c -> withBase(c, base -> {
-							base.setPaused(false);
-							return "Carrying on after the countdown.";
-						})))
-						.then(Commands.literal("status").executes(c -> withBase(c, SkycrawlerCommands::status)))
-						.then(Commands.literal("fire").executes(c -> {
-							ServerPlayer player = c.getSource().getPlayerOrException();
-							return withBase(c, base -> {
-								base.tapFire(player);
-								return null; // no chat spam for shots
-							});
-						}))));
+	/** The whole {@code /skycrawler} command; each loader registers it with the server's commands. */
+	public static LiteralArgumentBuilder<CommandSourceStack> command() {
+		return Commands.literal("skycrawler")
+				.requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
+				.then(Commands.literal("start")
+						.executes(c -> start(c, null))
+						.then(Commands.literal("easy").executes(c -> start(c, Difficulty.EASY)))
+						.then(Commands.literal("normal").executes(c -> start(c, Difficulty.NORMAL)))
+						.then(Commands.literal("hard").executes(c -> start(c, Difficulty.HARD))))
+				.then(Commands.literal("stop").executes(c -> withBase(c, base -> {
+					base.stop();
+					return "Game stopped.";
+				})))
+				.then(Commands.literal("pause").executes(c -> withBase(c, base -> {
+					base.setPaused(true);
+					return "Paused.";
+				})))
+				.then(Commands.literal("resume").executes(c -> withBase(c, base -> {
+					base.setPaused(false);
+					return "Carrying on after the countdown.";
+				})))
+				.then(Commands.literal("status").executes(c -> withBase(c, SkycrawlerCommands::status)))
+				.then(Commands.literal("fire").executes(c -> {
+					ServerPlayer player = c.getSource().getPlayerOrException();
+					return withBase(c, base -> {
+						base.tapFire(player);
+						return null; // no chat spam for shots
+					});
+				}));
 	}
 
 	/** {@code difficulty} null means the base's saved setting. */
@@ -70,7 +70,7 @@ public final class SkycrawlerCommands {
 		ServerPlayer player = context.getSource().getPlayerOrException();
 		Optional<GameBaseBlockEntity> base = LoadedBases.nearest(player);
 		if (base.isEmpty()) {
-			context.getSource().sendFailure(Component.literal("No Game Base within "
+			context.getSource().sendFailure(Component.literal("No Skycrawler Base within "
 					+ GameBaseBlockEntity.RANGE + " blocks."));
 			return 0;
 		}
@@ -105,7 +105,7 @@ public final class SkycrawlerCommands {
 		ServerPlayer player = context.getSource().getPlayerOrException();
 		Optional<GameBaseBlockEntity> base = LoadedBases.nearest(player);
 		if (base.isEmpty()) {
-			context.getSource().sendFailure(Component.literal("No Game Base within "
+			context.getSource().sendFailure(Component.literal("No Skycrawler Base within "
 					+ GameBaseBlockEntity.RANGE + " blocks."));
 			return 0;
 		}

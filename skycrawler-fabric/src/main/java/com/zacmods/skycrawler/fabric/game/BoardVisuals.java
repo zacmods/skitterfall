@@ -592,7 +592,7 @@ public final class BoardVisuals {
 		level.playSound(null, pos, sound, SoundSource.BLOCKS, volume, pitch);
 	}
 
-	/** Since 26.4 many vanilla SoundEvents fields are holders. */
+	/** Some vanilla sounds come wrapped in a holder: the note block ones, and since 26.4 many more. */
 	private static void play(ServerLevel level, BlockPos pos, Holder<SoundEvent> sound, float volume, float pitch) {
 		play(level, pos, sound.value(), volume, pitch);
 	}
